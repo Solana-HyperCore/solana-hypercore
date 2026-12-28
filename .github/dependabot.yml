@@ -1,0 +1,42 @@
+# Update automation (E-14, E4-10): exact pins stay, but advisories
+# and action updates surface as PRs instead of going unnoticed.
+# Cooldown: a freshly published (possibly compromised) upstream
+# release is not proposed immediately; security updates are exempt
+# from cooldown by Dependabot itself. Crypto-adjacent crates are
+# never grouped, so their diffs cannot hide in a group PR.
+# NOT tracked here (no Dependabot ecosystem): rust-toolchain.toml
+# and the runner image. Toolchain bumps stay a deliberate manual
+# change; CI runs cargo audit --deny warnings on every push/PR.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    # Exact "=" pins: every bump is a manifest+lock edit that must
+    # pass the full gate. Only patch bumps of non-crypto crates are
+    # grouped; minor bumps and the crypto/PQ crates always get
+    # their own PR.
+    groups:
+      cargo-patch:
+        update-types: ["patch"]
+        exclude-patterns:
+          - "ed25519*"
+          - "ml-dsa"
+          - "fn-dsa"
+          - "rand_core"
+          - "curve25519*"
+          - "sha2"
+          - "digest"
+          - "signature"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    # Actions run with CI privileges: one PR per action, no group.

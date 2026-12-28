@@ -1,0 +1,62 @@
+# Solana Hypercore validator operator config (example).
+#
+# In simple words: this file says "observer dry-run on devnet, on a
+# small machine". Copy it, then change the hardware numbers to your
+# real machine. Declared numbers are checked against tier floors;
+# they are not measured by config check, and unknown (0) never passes.
+#
+# Hard rules, enforced by `hypercore validator config check`:
+# - mode = "validator" is refused with exact blockers (no canonical
+#   networking/consensus/stake/key-custody proofs exist yet).
+# - cluster = "mainnet-beta" is refused in every mode.
+# - join_cluster / enable_voting / enable_leader_production must stay
+#   false; true is refused by name.
+# - NEVER put keys, keypair paths, vote accounts, stake, seeds,
+#   mnemonics, tokens, or passwords in this file (parse refusal).
+#   Never paste key material into chat either.
+# - rpc_url must be credential-free https with a real host (or http
+#   only to exact loopback 127.0.0.1/localhost/[::1]).
+# - Absurd hardware declarations (above plausibility caps) and
+#   free disk above declared NVMe capacity are refused.
+# Deploy/health/upgrade runbook: docs/VALIDATOR-RUNBOOK.md. Note
+# limits.shutdown_deadline_ms must stay at least 10 s below the
+# unit's TimeoutStopSec (120000 ms here -> 130 s in the unit).
+
+[node]
+mode = "observer"
+cluster = "devnet"
+hardware_profile = "small"
+rpc_url = "https://api.devnet.solana.com"
+
+# Declared hardware. Replace with your machine's real shape.
+# Floors: small 4 cores/8 GiB/1000 GB NVMe/500 MB/s/100 Mbit/s,
+# full 32/128/4000/3000/10000, validator 64/256/8000/6000/25000
+# (see docs/VALIDATOR-RUNBOOK.md; model tiers, not measurements).
+[hardware]
+cores = 4
+ram_gib = 8
+nvme_capacity_gb = 1000
+nvme_write_mb_per_sec = 500
+bandwidth_mbit_per_sec = 100
+disk_free_gb = 200
+
+# SENTINEL thresholds (E4-21): min_shreds_per_sec/min_replay_tps are
+# 0 = "not measured yet", and config check FAILS (unknown) until
+# you set real values from your measured observer rates. Copying
+# this example unchanged can never reach green health. rpc_url
+# above is validated for shape only — the synthetic dry-run never
+# contacts it.
+[limits]
+observer_ready_max_slot_lag = 64
+min_shreds_per_sec = 0
+min_replay_tps = 0
+max_health_sample_age_ms = 30000
+shutdown_deadline_ms = 120000
+
+[paths]
+data_dir = "/var/lib/hypercore"
+
+[safety]
+join_cluster = false
+enable_voting = false
+enable_leader_production = false

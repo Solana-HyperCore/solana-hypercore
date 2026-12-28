@@ -1,0 +1,23 @@
+[package]
+name = "shc-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Solana Hypercore command line: bench, census, differential, pq-study"
+
+[[bin]]
+name = "hypercore"
+path = "src/main.rs"
+
+[dependencies]
+shc-core = { path = "../shc-core" }
+shc-oracle = { path = "../shc-oracle" }
+
+[features]
+# PQ is opt-in (E4-06): the default binary links no ml-dsa/fn-dsa/
+# rand_core. Build the measurement binary explicitly with
+# `cargo build -p shc-cli --features pq` for pq-study.
+default = []
+pq = ["shc-oracle/pq"]

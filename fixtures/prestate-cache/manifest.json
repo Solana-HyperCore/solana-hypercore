@@ -1,0 +1,175 @@
+{
+ "batches": [
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781143,
+   "fetched_at": "2026-12-25T01:31:59.245736+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 100
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781151,
+   "fetched_at": "2026-12-25T01:32:01.249838+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 100
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781159,
+   "fetched_at": "2026-12-25T01:32:03.283945+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 100
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781168,
+   "fetched_at": "2026-12-25T01:32:05.340185+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 100
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781177,
+   "fetched_at": "2026-12-25T01:32:07.547587+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 100
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781187,
+   "fetched_at": "2026-12-25T01:32:09.992440+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 100
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781196,
+   "fetched_at": "2026-12-25T01:32:11.980755+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 100
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781205,
+   "fetched_at": "2026-12-25T01:32:14.111342+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 100
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781215,
+   "fetched_at": "2026-12-25T01:32:16.409207+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 100
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781224,
+   "fetched_at": "2026-12-25T01:32:18.794225+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 100
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781280,
+   "fetched_at": "2026-12-25T01:32:32.281542+00:00",
+   "label": "round1-touched-static+alt-tables+sysvars",
+   "requested": 5
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781333,
+   "fetched_at": "2026-12-25T01:32:45.105679+00:00",
+   "label": "round2-alt-loaded",
+   "requested": 59
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781341,
+   "fetched_at": "2026-12-25T01:33:07.485750+00:00",
+   "label": "round3-closure-owners-loaders-programdata",
+   "requested": 85
+  },
+  {
+   "api_version": "4.5.0",
+   "context_slot": 536781440,
+   "fetched_at": "2026-12-25T01:33:14.088475+00:00",
+   "label": "round4-closure-owners-loaders-programdata",
+   "requested": 6
+  }
+ ],
+ "counts": {
+  "accounts_absent_at_context": 215,
+  "accounts_data_omitted_over_cap": 74,
+  "accounts_fetched": 1155,
+  "accounts_present_at_context": 940,
+  "alt_tables": 2,
+  "cache_data_cap_bytes": 65536,
+  "sample_txs": 289,
+  "tx_exact_parent_complete": 0,
+  "tx_exact_parent_incomplete": 289,
+  "txs_with_alt_lookups": 4,
+  "unique_static_keys": 1003
+ },
+ "files": {
+  "accounts.jsonl": {
+   "bytes": 1727609,
+   "sha256": "2e5805362ce3a2ee6de5c758987dbf7ac5db37d80130af9ae3e0ab70c6532f92"
+  },
+  "alt-contents.jsonl": {
+   "bytes": 13797,
+   "sha256": "a32152503ed442b0b81aebbb273eab2b38759e66cb70301621cf7f4e158a782c"
+  },
+  "historical-balances.jsonl": {
+   "bytes": 380519,
+   "sha256": "495670fb22b56920ad325db943e8c1629d7d284367fbd17a6256f82dbe5cefdf"
+  },
+  "tx-manifest.jsonl": {
+   "bytes": 489588,
+   "sha256": "6a675c257c1cafda69de2b3fa05ff3da17d8ab977fc7e501d7a586ed09353bb5"
+  }
+ },
+ "format": "hypercore-prestate-cache 1",
+ "historical_unavailable_proof": {
+  "explanation": "getMultipleAccounts accepts minContextSlot (a lower bound) and no historical/exact slot parameter. Requesting with minContextSlot=533729154 (earliest sample parent slot) returned state at a much later context slot, proving this endpoint cannot serve exact-parent-slot account state after the fact. Prospective capture at the parent slot (as in fixtures/devnet-prestate-2026-12-17) is the only exact route via this RPC.",
+  "fetched_at": "2026-12-25T01:31:57.180935+00:00",
+  "request": {
+   "method": "getMultipleAccounts",
+   "params": [
+    [
+     "11111111111111111111111111111111"
+    ],
+    {
+     "commitment": "finalized",
+     "encoding": "base64",
+     "minContextSlot": 533729154
+    }
+   ]
+  },
+  "response_context": {
+   "apiVersion": "4.5.0",
+   "slot": 536781133
+  }
+ },
+ "label": "REAL devnet context captured read-only; NOT exact-parent-slot pre-state for any saved sample tx (fail-closed: 0 complete / 289 incomplete)",
+ "limits": [
+  "single public endpoint trusted; sha256 binds cached bytes, does not authenticate endpoint",
+  "current-context account state (context slots in accounts.jsonl) must never be relabelled pre-state",
+  "historical-balances.jsonl is lamports/token amounts only, not owner/data pre-state",
+  "74 large accounts (mostly programdata ELFs) cached as metadata+sha256 only over the 65536-byte cap; bytes must be refetched and checked against data_sha256 before execution use",
+  "ALT contents bound historically only via last_extended_slot < block_slot; deactivation usability needs slot-hashes (both tables report deactivation_slot=u64::MAX)",
+  "program ELF historical binding requires programdata_deployment_slot < block_slot per program; judged in pf03 test from accounts.jsonl metadata, lamports/authority at block not proven"
+ ],
+ "source": {
+  "cluster": "devnet",
+  "commitment": "finalized",
+  "endpoint": "https://api.devnet.solana.com",
+  "keys_loaded": false,
+  "methods": [
+   "getMultipleAccounts",
+   "getBlock"
+  ],
+  "transactions_sent": false
+ }
+}

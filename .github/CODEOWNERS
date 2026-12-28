@@ -1,0 +1,21 @@
+# Security-sensitive paths require owner review (see SECURITY.md).
+# Owner action: enable branch protection requiring CODEOWNERS
+# review; this file alone enforces nothing. The catch-all comes
+# first; specific entries below restate the same owner so the
+# sensitive set is explicit and auditable (E4-09).
+* @Solana-HyperCore
+/crates/ @Solana-HyperCore
+/.github/ @Solana-HyperCore
+/fixtures/ @Solana-HyperCore
+/assets/ @Solana-HyperCore
+/Cargo.toml @Solana-HyperCore
+/Cargo.lock @Solana-HyperCore
+/rust-toolchain.toml @Solana-HyperCore
+/.gitignore @Solana-HyperCore
+/.gitattributes @Solana-HyperCore
+/README.md @Solana-HyperCore
+/CONTRACT.md @Solana-HyperCore
+/SECURITY.md @Solana-HyperCore
+/CHANGELOG.md @Solana-HyperCore
+/LICENSE @Solana-HyperCore
+/NOTICE @Solana-HyperCore

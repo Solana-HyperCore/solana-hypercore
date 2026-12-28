@@ -1,0 +1,35 @@
+[workspace]
+resolver = "2"
+members = ["crates/shc-core", "crates/shc-oracle", "crates/shc-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+# MSRV is the pinned toolchain: CI builds only 1.100.1, so claiming
+# a lower floor would be untested. Lower it only with an MSRV CI job.
+rust-version = "1.100.1"
+
+[profile.release]
+strip = "symbols"
+opt-level = 3
+overflow-checks = true
+panic = "unwind"
+lto = "thin"
+codegen-units = 1
+
+# CI link-memory fix (pf24): 217+ test binaries each link the full
+# lib; with default dev debuginfo they were 120-170 MB apiece and
+# the GitHub runner linker died with Bus error (collect2 signal 7)
+# linking shc-core test "cont2_12_shred". Test binaries need no
+# DWARF: debug=0 + strip cuts link memory/size drastically.
+# debug-assertions and overflow checks stay at test defaults --
+# no check is weakened, only debug info is dropped.
+[profile.test]
+debug = 0
+strip = "symbols"
+
+[profile.bench]
+inherits = "release"
+debug = true
+strip = false

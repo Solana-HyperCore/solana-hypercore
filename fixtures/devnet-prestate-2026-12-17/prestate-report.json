@@ -1,0 +1,30 @@
+{
+  "format": "hypercore-devnet-prestate-report 1",
+  "mode": "read-only (getMultipleAccounts, finalized, minContextSlot=parent slot; no keys, no funds, no transaction sent, not a validator join)",
+  "label": "devnet-prestate-capture-2026-12-17T11:24:43Z",
+  "block_slot": 534045036,
+  "parent_slot": 534045035,
+  "parent_slot_source": "explicit (getBlock parentSlot)",
+  "min_context_slot": 534045035,
+  "feasibility": "getMultipleAccounts has no historical-slot parameter and minContextSlot is a lower bound only; usable only when every batch context slot is exactly the parent slot (prospective capture, confirmed against getBlock parentSlot); later state is refused, never relabelled as pre-state",
+  "usable": true,
+  "context_slots": [534045035],
+  "required": 6, "found": 6, "absent": 0, "unfetched": 0, "unexpected": 0, "unexpected_absent": 0,
+  "absent_keys": [],
+  "unfetched_keys": [],
+  "unexpected_keys": [],
+  "blockers": [],
+  "warnings": [],
+  "state_sha256": "e406c6bda021bd9a6f372fa2ef8e7070abf5e3e1a8dc271237bc7224c3cb0825",
+  "batches": [
+    {"endpoint": "https://api.devnet.solana.com", "cluster": "devnet", "fetched_at_label": "2026-12-17T11:24:43Z", "method": "getMultipleAccounts", "context_slot": 534045035, "api_version": "4.5.0", "requested": 6, "found": 6, "missing": 0, "total_data_bytes": 74943, "notes": ["read-only fetch from a single public endpoint; no proof or cross-check was performed, so this records what the endpoint reported, not independently verified chain state", "account state is the state at context slot 534045035 (finalized commitment requested); it may change in later slots", "2 programs whose programdata was not fetched (ELF not in this fetch): AddressLookupTab1e1111111111111111111111111->4zSpbk5jGQyMmUrqCSjFZbRKwsrMXBPsyTzjhJEAsefG, TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA->3gvYRKWyXRR9xKWe1ZjPhLY5ZJRN7KDB4rFZFGoJfFk2"]}
+  ],
+  "accounts": [
+    {"pubkey": "11111111111111111111111111111111", "status": "present", "lamports": 1, "owner": "NativeLoader1111111111111111111111111111111", "executable": true, "rent_epoch": 18446744073709551615, "space": 14, "data_len": 14, "data_sha256": "d8e11c483f20607a1e5f015d768e4dd294213e33b948a69640f7bacaaf25e280"},
+    {"pubkey": "AddressLookupTab1e1111111111111111111111111", "status": "present", "lamports": 1141440, "owner": "BPFLoaderUpgradeab1e11111111111111111111111", "executable": true, "rent_epoch": 18446744073709551615, "space": 36, "data_len": 36, "data_sha256": "d4f22a2fecd5ba2e4296f71aac0cae81a2122e796a3b0cd7f83c9b21c2e2d7b5"},
+    {"pubkey": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr", "status": "present", "lamports": 41509631334, "owner": "BPFLoader2111111111111111111111111111111111", "executable": true, "rent_epoch": 18446744073709551615, "space": 74800, "data_len": 74800, "data_sha256": "f520eaf096361abbb9639ea4dc3e5388a87b9330e121f476607b87c46ef67954"},
+    {"pubkey": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "status": "present", "lamports": 20518277857, "owner": "BPFLoaderUpgradeab1e11111111111111111111111", "executable": true, "rent_epoch": 18446744073709551615, "space": 36, "data_len": 36, "data_sha256": "5b31219b7bc4060b1638b933be5f50df3400109acfef12408a196d57ad119748"},
+    {"pubkey": "SysvarC1ock11111111111111111111111111111111", "status": "present", "lamports": 1169280, "owner": "Sysvar1111111111111111111111111111111111111", "executable": false, "rent_epoch": 18446744073709551615, "space": 40, "data_len": 40, "data_sha256": "7034ea413ad084e0cffdb5220e4bd09b99d9a7532c74fd3c07720a66fc17e988"},
+    {"pubkey": "SysvarRent111111111111111111111111111111111", "status": "present", "lamports": 1009200, "owner": "Sysvar1111111111111111111111111111111111111", "executable": false, "rent_epoch": 18446744073709551615, "space": 17, "data_len": 17, "data_sha256": "1c26aafb28640387bd3c0b02db0d6505fe37ac0acc1e7939ceed1395d58b72c8"}
+  ]
+}

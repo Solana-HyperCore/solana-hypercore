@@ -1,0 +1,154 @@
+name: CI
+
+# Cargo-native CI. No scripts/ or deploy/ dependency: every gate is a
+# cargo command or a smoke run of the built binary. This workflow only
+# checks the code; it has no push, publish, or deploy steps and its
+# token is read-only.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_BUILD_JOBS: "2"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: fmt, clippy, test, release build, smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Cache only downloaded .crate archives and the index, keyed on
+      # Cargo.lock + pinned toolchain. Extracted sources and target/
+      # are never cached.
+      - name: Cache cargo registry archives only
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+
+      - name: Show pinned toolchain
+        run: |
+          cat rust-toolchain.toml
+          rustc --version
+          cargo --version
+          cargo fmt --version
+          cargo clippy --version
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Run tests
+        run: cargo test --workspace --locked
+
+      - name: Build release
+        run: cargo build --workspace --release --locked
+
+      - name: Smoke - doctor
+        run: ./target/release/hypercore doctor
+
+      - name: Smoke - differential over fixtures/*.bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          bundles=(fixtures/*.bundle)
+          shopt -u nullglob
+          if [[ "${#bundles[@]}" -eq 0 ]]; then
+            echo "error: no fixture bundles found under fixtures/*.bundle" >&2
+            exit 1
+          fi
+          echo "differential: ${#bundles[@]} bundle(s)"
+          for bundle in "${bundles[@]}"; do
+            echo "-- $bundle"
+            ./target/release/hypercore differential "$bundle"
+          done
+
+      - name: Smoke - census (offline fixture)
+        run: ./target/release/hypercore census --offline fixtures/census-sample.json
+
+      - name: Smoke - state demo, snapshot verify, journal verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          state_dir="$(mktemp -d "$GITHUB_WORKSPACE/.ci-state.XXXXXX")"
+          trap 'rm -rf -- "$state_dir"' EXIT
+          ./target/release/hypercore state demo "$state_dir"
+          ./target/release/hypercore snapshot verify "$state_dir/snapshot.bin"
+          ./target/release/hypercore journal verify "$state_dir/genesis-snapshot.bin" "$state_dir/journal.bin"
+
+      # Correctness smoke only (2,000 txs); not a throughput measurement.
+      - name: Smoke - signed bench (small)
+        run: ./target/release/hypercore bench --signed --txs 2000 --accounts 2000 --workers 2
+
+      - name: CLI --help / --version smoke
+        run: |
+          ./target/release/hypercore --help >/dev/null
+          ./target/release/hypercore --version
+          ./target/release/hypercore bench --help >/dev/null
+          ./target/release/hypercore validator --help >/dev/null
+
+      # Default build is PQ-free: the release binary must link no PQ
+      # crates, and must pass a validator dry-run smoke against the
+      # example config with sentinel thresholds replaced.
+      - name: PQ-free release binary + validator dry-run smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          if cargo tree -p shc-cli --locked | grep -E 'ml-dsa|fn-dsa|rand_core'; then
+            echo "error: PQ crates linked into default (PQ-free) build" >&2
+            exit 1
+          fi
+          smoke_dir="$(mktemp -d "$GITHUB_WORKSPACE/.ci-validator.XXXXXX")"
+          trap 'rm -rf -- "$smoke_dir"' EXIT
+          mkdir -p "$smoke_dir/data"
+          sed -e 's/^observer_ready_max_slot_lag = .*/observer_ready_max_slot_lag = 64/' \
+              -e 's/^min_shreds_per_sec = .*/min_shreds_per_sec = 100/' \
+              -e 's/^min_replay_tps = .*/min_replay_tps = 1000/' \
+              -e "s|^data_dir = .*|data_dir = \"$smoke_dir/data\"|" \
+              docs/validator.toml.example > "$smoke_dir/validator.toml"
+          chmod 0640 "$smoke_dir/validator.toml"
+          ./target/release/hypercore validator config check --config "$smoke_dir/validator.toml"
+          ./target/release/hypercore validator dry-run observer --config "$smoke_dir/validator.toml"
+
+      - name: PQ opt-in configuration clippy + oracle tests
+        run: |
+          cargo clippy -p shc-cli --features pq --locked -- -D warnings
+          cargo test -p shc-oracle --features pq --locked
+
+  supply-chain:
+    name: dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch locked crates
+        run: cargo fetch --locked
+
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+
+      - name: Dependency audit (RustSec advisories, fail closed)
+        run: cargo audit --deny warnings

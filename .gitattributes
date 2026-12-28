@@ -1,0 +1,17 @@
+# Line endings are part of the hashed evidence (E4-32): shell
+# scripts and manifests must not change bytes with checkout settings.
+* text=auto eol=lf
+*.sh text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.bundle text eol=lf
+# Binary assets: never newline-convert.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.bin binary

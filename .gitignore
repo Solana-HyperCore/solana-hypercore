@@ -1,0 +1,77 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+# Core dumps only at the repo root; a blanket `core*` hid real
+# sources such as crates/shc-core/src/core*.rs (E4-11).
+/core
+/core.*
+
+# Local environment and editor files
+.env
+.env.*
+*.env
+!.env.example
+.DS_Store
+*.orig
+*.swp
+# .cargo/ is deliberately NOT ignored (E4-02/E4-11): a cargo config
+# there changes what builds, so it must show up in git status and
+# fail the supply-chain check, never hide. Only the advisory DB
+# cache a developer might drop there stays ignored.
+.cargo/advisory-db/
+
+# Key material — never commit. Solana keypair files are JSON arrays
+# with conventional names; list them explicitly (E4-11). A blanket
+# *.json ignore would hide fixtures, so names are enumerated.
+*.key
+*.pem
+*.p12
+*.pfx
+keypair*.json
+*keypair*.json
+identity.json
+vote-account.json
+vote_account.json
+authority.json
+validator-identity.json
+validator-keypair.json
+stake-account.json
+*-identity.json
+*-authority.json
+# SSH-style private keys, narrowed so id_*.rs sources stay visible.
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+id_ecdsa
+id_ecdsa.*
+id_dsa
+id_dsa.*
+*.seed
+*.mnemonic
+*secret*.toml
+*secret*.json
+*token*.toml
+
+# Real operator config (only the .example is tracked)
+validator.toml
+
+# Generated local evidence / state-demo outputs. bench-results/ and
+# *.sbom.json are deliberately NOT ignored (E4-11): generated
+# evidence must be visible in git status so a human decides whether
+# to commit or delete it, instead of vanishing silently.
+/audit-bundle/
+hypercore-devnet-out/
+snapshot.bin
+genesis-snapshot.bin
+journal.bin
+*.log
+
+.keys-devnet/
+
+# Large local-only cache fixtures (manifests stay tracked)
+fixtures/program-cache/*.cache
+fixtures/fresh-sample/*.cache
+fixtures/program-cache-mainnet/accounts/
+bench-results/
