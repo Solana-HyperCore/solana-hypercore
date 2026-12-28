@@ -48,7 +48,7 @@ Hypercore is built around three rules:
 | **Performance engineering** | Conflict-graph scheduling, authorization batching, and cost-per-compute-unit accounting, engineered toward a **100,000 TPS** sustained cluster target. |
 | **Small operators** | Replay verifiers, state-diff relays, archive contributors, and watchers let small machines earn credit for proven work — a bigger, more decentralized verification network. |
 | **Post-quantum research** | Opt-in ML-DSA and hybrid signature evaluation, measured and labelled, preparing the validator for the post-quantum era. |
-| **Security first** | Adversarial testing on every untrusted-input surface, fail-closed behaviour everywhere, and a live bug bounty paying up to **100,000 SOL**. |
+| **Security first** | Adversarial testing on every untrusted-input surface, fail-closed behaviour everywhere, and a live bug bounty paying up to **25,000 SOL**. |
 
 ## Features
 
@@ -208,15 +208,17 @@ concept. Reward and refund are paid only to the deposit-sending address.
 
 | Severity | Reward (SOL) | Approx. USD (now) | Approx. USD at ATH |
 |---|---:|---:|---:|
-| **Critical** | **25,000 – 100,000** | ≈ $1.47M – $5.87M | ≈ $7.36M – $29.4M |
-| **High** | **5,000 – 25,000** | ≈ $294k – $1.47M | ≈ $1.47M – $7.36M |
-| **Medium** | **1,000 – 5,000** | ≈ $59k – $294k | ≈ $294k – $1.47M |
-| **Low** | **500 – 1,000** | ≈ $29k – $59k | ≈ $147k – $294k |
-| **Info** | **100 – 500** | ≈ $5.9k – $29.5k | ≈ $29k – $147k |
+| **Critical** | **2,500 – 25,000** | ≈ $148k – $1.48M | ≈ $736k – $7.36M |
+| **High** | **1,000 – 2,500** | ≈ $59k – $148k | ≈ $294k – $736k |
+| **Medium** | **100 – 1,000** | ≈ $5.9k – $59k | ≈ $29k – $294k |
+| **Low** | **50 – 100** | ≈ $3.0k – $5.9k | ≈ $14.7k – $29.4k |
+| **Info** | **Up to 50** | ≈ up to $3.0k | ≈ up to $14.7k |
 
 USD figures are approximate ("now" ~$59/SOL on 2026-12-28; "at ATH" at the
 SOL all-time high of $294.33, January 2025); SOL amounts are authoritative.
-**Rewards are not guaranteed.** The Hypercore team reviews the demonstrated impact of each valid finding and decides its severity classification, reward type, and final amount, which may be within or below the published band for that severity. The deposit refund rules for valid findings and valid duplicates are unchanged. Permissionless findings pay at the top of the band. Before
+**Rewards are not guaranteed.** The Hypercore team reviews the demonstrated impact of each valid finding and decides its severity classification, reward type, and final amount, which may be within or below the published band for that severity. The deposit refund rules for valid findings and valid duplicates are unchanged.
+
+**Reward vesting:** 25% of any reward is unlocked and paid immediately. The remaining 75% is locked for 12 months from the reward date and released after that lock period. The triage deposit is not subject to vesting: valid findings and valid duplicates receive the full 1 SOL deposit refund immediately after the final decision. Permissionless findings pay at the top of the band. Before
 researching, read [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) — a duplicate of a
 known issue is invalid and earns no reward. Full terms:
 [`SECURITY.md`](SECURITY.md).
