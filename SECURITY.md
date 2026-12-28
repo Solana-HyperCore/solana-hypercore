@@ -46,16 +46,17 @@ Reports are accepted in English.
 Rewards are paid in SOL on Solana mainnet-beta, per unique root cause, to
 the first valid reporter of that root cause.
 
-| Severity | Reward (SOL) | Approx. USD (now) | Approx. USD at ATH |
-|---|---:|---:|---:|
-| **Critical** | **2,500 – 25,000** | ≈ $148k – $1.48M | ≈ $736k – $7.36M |
-| **High** | **1,000 – 2,500** | ≈ $59k – $148k | ≈ $294k – $736k |
-| **Medium** | **100 – 1,000** | ≈ $5.9k – $59k | ≈ $29k – $294k |
-| **Low** | **50 – 100** | ≈ $3.0k – $5.9k | ≈ $14.7k – $29.4k |
-| **Info** | **Up to 50** | ≈ up to $3.0k | ≈ up to $14.7k |
+| Severity | Reward (SOL) | Approx. USD at ATH |
+|---|---:|---:|
+| **Critical** | **2,500 – 25,000** | ≈ $736k – $7.36M |
+| **High** | **1,000 – 2,500** | ≈ $294k – $736k |
+| **Medium** | **100 – 1,000** | ≈ $29k – $294k |
+| **Low** | **50 – 100** | ≈ $14.7k – $29.4k |
+| **Info** | **Up to 50** | ≈ up to $14.7k |
 
-USD figures are approximate: "now" at ~$59/SOL on 2026-12-28, and "at ATH" at
-the SOL all-time high of $294.33 (January 2025). Both move with the SOL price.
+USD values are shown at the SOL all-time high of $294.33 (January 2025)
+only, as a historical reference; the SOL price fluctuates, so no
+current-price USD figure is published.
 **SOL amounts are authoritative**; rewards and refunds are paid in SOL.
 
 **Rewards are not guaranteed.** The Hypercore team reviews the demonstrated impact of each valid finding and decides its severity classification, reward type, and final amount, which may be within or below the published band for that severity. The deposit refund rules for valid findings and valid duplicates are unchanged.
@@ -246,7 +247,7 @@ normal contributions, not as bounty reports.
 
 **One bug, one report, one deposit.** Every bounty report requires a
 **refundable triage deposit of exactly 1 SOL on Solana mainnet-beta**
-(≈ $59 at ~$59/SOL on 2026-12-28; SOL amount authoritative). Each report
+(SOL amount authoritative; ≈ $294 at the SOL all-time high). Each report
 covers a single bug and carries its own exactly-1-SOL mainnet deposit.
 This is an anti-spam bond, not a fee for valid research:
 
@@ -322,7 +323,7 @@ finding publicly before the disclosure process below completes.
    hash and a one-line impact summary through the private reporting
    channel below. You receive a report ID. This proves you had the
    finding before anyone could copy it.
-2. **Send the deposit.** Send exactly 1 SOL (≈ $59 now; ≈ $294 at ATH) (mainnet-beta) to
+2. **Send the deposit.** Send exactly 1 SOL (≈ $294 at the SOL all-time high) (mainnet-beta) to
    `Apjhv7BLNppYc78tUiXhJqRbJwUMG2WxkMve2KjwEMww` with the report ID as the memo, from the address that
    must receive any reward/refund. No deposit, no triage.
 3. **Reveal the report.** Send the full report, the salt, and the
@@ -680,7 +681,7 @@ violations of applicable law.
   report without a valid deposit transaction hash is not triaged.
 - **Reward and refund are paid only to the address that sent the
   deposit.** Address-change requests are never accepted.
-- **Rewards:** Info up to 50 SOL (≈ up to $3.0k now; ≈ up to $14.7k at ATH), Low 50–100 SOL (≈ $3.0k–$5.9k; ATH ≈ $14.7k–$29.4k), Medium 100–1,000 SOL (≈ $5.9k–$59k; ATH ≈ $29k–$294k), High 1,000–2,500 SOL (≈ $59k–$148k; ATH ≈ $294k–$736k), Critical 2,500–25,000 SOL (≈ $148k–$1.48M; ATH ≈ $736k–$7.36M). Rewards are not guaranteed; the Hypercore team decides severity, reward type, and final amount.
-  ~$59/SOL on 2026-12-28; SOL amounts are authoritative.
+- **Rewards:** Info up to 50 SOL (ATH ≈ up to $14.7k), Low 50–100 SOL (ATH ≈ $14.7k–$29.4k), Medium 100–1,000 SOL (ATH ≈ $29k–$294k), High 1,000–2,500 SOL (ATH ≈ $294k–$736k), Critical 2,500–25,000 SOL (ATH ≈ $736k–$7.36M). Rewards are not guaranteed; the Hypercore team decides severity, reward type, and final amount.
+  USD values at ATH only ($294.33, January 2025); SOL amounts are authoritative.
 - Known issues in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) are duplicates:
   invalid, no reward, deposit handled per the rules above.
