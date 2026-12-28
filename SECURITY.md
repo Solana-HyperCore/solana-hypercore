@@ -358,7 +358,7 @@ draft) of `Solana-HyperCore/solana-Hypercore`. Do not open a public issue.
 
 **Fallback only:** if the Security tab / private vulnerability reporting
 is unavailable to you, email
-**[security@hypercore.xyz](mailto:security@hypercore.xyz)** with subject
+**[security@solanahypercore.com](mailto:security@solanahypercore.com)** with subject
 `[Hypercore Bounty] <commitment / reveal / appeal> - <claimed severity> - <one-line impact>`.
 
 The program is live. File through GitHub Security first; use the fallback mailbox only if the Security tab is unavailable to you.
@@ -675,7 +675,7 @@ violations of applicable law.
 - **Deposit address** (mainnet-beta, exact 1 SOL per report):
   `Apjhv7BLNppYc78tUiXhJqRbJwUMG2WxkMve2KjwEMww`
 - **Reporting:** GitHub Security tab → Private Vulnerability Reporting
-  is the primary channel; security@hypercore.xyz is fallback only.
+  is the primary channel; security@solanahypercore.com is fallback only.
 - **Deposit transaction hash/link is mandatory** in every report; a
   report without a valid deposit transaction hash is not triaged.
 - **Reward and refund are paid only to the address that sent the
