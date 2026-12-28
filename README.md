@@ -201,22 +201,23 @@ adversarially tests every untrusted-input surface. The full model is in
 
 We pay serious rewards for serious, reproducible findings. Reports are
 filed through **GitHub Security (Private Vulnerability Reporting)**, each
-report requires an exact **1 SOL** (≈ $59 now; ≈ $294 at ATH) refundable triage deposit with the
+report requires an exact **1 SOL** (≈ $294 at the SOL all-time high) refundable triage deposit with the
 deposit transaction hash in the report and a full running proof of
 concept. Reward and refund are paid only to the deposit-sending address.
 
 **Why exactly 1 SOL?** We build on Solana because we believe in it, and Hypercore exists to make it faster, stronger, and more secure. The refundable deposit stops AI slop, spam, and low-effort reports from consuming triage time, so review goes to genuine findings. Exactly 1 SOL is meaningful enough to deter slop, accessible to genuine researchers, and simple to verify on-chain. Valid findings and valid duplicates are refunded in full; only invalid reports forfeit.
 
-| Severity | Reward (SOL) | Approx. USD (now) | Approx. USD at ATH |
-|---|---:|---:|---:|
-| **Critical** | **2,500 – 25,000** | ≈ $148k – $1.48M | ≈ $736k – $7.36M |
-| **High** | **1,000 – 2,500** | ≈ $59k – $148k | ≈ $294k – $736k |
-| **Medium** | **100 – 1,000** | ≈ $5.9k – $59k | ≈ $29k – $294k |
-| **Low** | **50 – 100** | ≈ $3.0k – $5.9k | ≈ $14.7k – $29.4k |
-| **Info** | **Up to 50** | ≈ up to $3.0k | ≈ up to $14.7k |
+| Severity | Reward (SOL) | Approx. USD at ATH |
+|---|---:|---:|
+| **Critical** | **2,500 – 25,000** | ≈ $736k – $7.36M |
+| **High** | **1,000 – 2,500** | ≈ $294k – $736k |
+| **Medium** | **100 – 1,000** | ≈ $29k – $294k |
+| **Low** | **50 – 100** | ≈ $14.7k – $29.4k |
+| **Info** | **Up to 50** | ≈ up to $14.7k |
 
-USD figures are approximate ("now" ~$59/SOL on 2026-12-28; "at ATH" at the
-SOL all-time high of $294.33, January 2025); SOL amounts are authoritative.
+USD values are shown at the SOL all-time high of $294.33 (January 2025)
+only, as a historical reference; the SOL price fluctuates, so no
+current-price USD figure is published. SOL amounts are authoritative.
 **Rewards are not guaranteed.** The Hypercore team reviews the demonstrated impact of each valid finding and decides its severity classification, reward type, and final amount, which may be within or below the published band for that severity. The deposit refund rules for valid findings and valid duplicates are unchanged.
 
 **Reward vesting:** 25% of any reward is unlocked and paid immediately. The remaining 75% is locked for 12 months from the reward date and released after that lock period. The triage deposit is not subject to vesting: valid findings and valid duplicates receive the full 1 SOL deposit refund immediately after the final decision. Permissionless findings pay at the top of the band. Before
