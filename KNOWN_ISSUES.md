@@ -368,7 +368,7 @@ are actually new.
 
 - **Severity / impact:** Process. Reports are filed through the
   GitHub Security tab (Private Vulnerability Reporting) of
-  `Solana-HyperCore/solana-Hypercore`; security@hypercore.xyz is fallback only.
+  `Solana-HyperCore/solana-Hypercore`; security@solanahypercore.com is fallback only.
   Do not open a public issue for a security problem.
 - **Status:** Live reporting channel per [SECURITY.md](SECURITY.md).
 - **Workaround:** Use the fallback mailbox only if the Security tab
