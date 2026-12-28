@@ -14,13 +14,14 @@
 [![Tests](https://img.shields.io/badge/tests-3%2C775%20passing-brightgreen.svg)](#engineering-evidence)
 [![Bug Bounty](https://img.shields.io/badge/bug%20bounty-LIVE-red.svg)](SECURITY.md)
 
-[Website](https://hypercore.xyz) ·
-[Documentation](https://docs.hypercore.xyz) ·
+[Website](https://solanahypercore.com) ·
+[Documentation](https://docs.solanahypercore.com) ·
 [Quickstart](#quickstart) ·
 [Architecture](#architecture) ·
 [Performance](#performance-engineering) ·
 [Security & Bug Bounty](#security--bug-bounty) ·
-[Known Issues](KNOWN_ISSUES.md)
+[Known Issues](KNOWN_ISSUES.md) ·
+[contact@solanahypercore.com](mailto:contact@solanahypercore.com)
 
 </div>
 
@@ -102,7 +103,7 @@ Three Rust crates, one workspace, pinned toolchain:
 | [`shc-cli`](crates/shc-cli) | The `hypercore` command-line entry point: benchmarks, differential runs, persistence checks, operator status, validator tooling, studies. |
 
 Full design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ·
-[docs.hypercore.xyz](https://docs.hypercore.xyz)
+[docs.solanahypercore.com](https://docs.solanahypercore.com)
 
 ## Performance engineering
 
@@ -186,7 +187,7 @@ cp docs/validator.toml.example validator.toml
 ```
 
 Operator guide: [`docs/VALIDATOR-RUNBOOK.md`](docs/VALIDATOR-RUNBOOK.md) ·
-[docs.hypercore.xyz](https://docs.hypercore.xyz)
+[docs.solanahypercore.com](https://docs.solanahypercore.com)
 
 ## Security & bug bounty
 
@@ -255,8 +256,8 @@ it — the same register bug-bounty hunters read first.
 
 | Resource | Contents |
 |---|---|
-| [hypercore.xyz](https://hypercore.xyz) | Official website |
-| [docs.hypercore.xyz](https://docs.hypercore.xyz) | Detailed documentation |
+| [solanahypercore.com](https://solanahypercore.com) | Official website |
+| [docs.solanahypercore.com](https://docs.solanahypercore.com) | Detailed documentation |
 | [`docs/README.md`](docs/README.md) | Documentation index |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture and design |
 | [`docs/STATUS.md`](docs/STATUS.md) | Status ledger and activation gates |
@@ -316,9 +317,10 @@ Copyright 2026 Hypercore Foundation.
 
 **Solana Hypercore** — the Solana validator built for speed with proof.
 
-[hypercore.xyz](https://hypercore.xyz) ·
-[docs.hypercore.xyz](https://docs.hypercore.xyz) ·
+[solanahypercore.com](https://solanahypercore.com) ·
+[docs.solanahypercore.com](https://docs.solanahypercore.com) ·
 [Bug Bounty](SECURITY.md) ·
-[Known Issues](KNOWN_ISSUES.md)
+[Known Issues](KNOWN_ISSUES.md) ·
+[contact@solanahypercore.com](mailto:contact@solanahypercore.com)
 
 </div>
