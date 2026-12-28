@@ -36,17 +36,19 @@ the first valid reporter of that root cause.
 
 | Severity | Reward (SOL) | Approx. USD (now) | Approx. USD at ATH |
 |---|---:|---:|---:|
-| **Critical** | **25,000 – 100,000** | ≈ $1.47M – $5.87M | ≈ $7.36M – $29.4M |
-| **High** | **5,000 – 25,000** | ≈ $294k – $1.47M | ≈ $1.47M – $7.36M |
-| **Medium** | **1,000 – 5,000** | ≈ $59k – $294k | ≈ $294k – $1.47M |
-| **Low** | **500 – 1,000** | ≈ $29k – $59k | ≈ $147k – $294k |
-| **Info** | **100 – 500** | ≈ $5.9k – $29.5k | ≈ $29k – $147k |
+| **Critical** | **2,500 – 25,000** | ≈ $148k – $1.48M | ≈ $736k – $7.36M |
+| **High** | **1,000 – 2,500** | ≈ $59k – $148k | ≈ $294k – $736k |
+| **Medium** | **100 – 1,000** | ≈ $5.9k – $59k | ≈ $29k – $294k |
+| **Low** | **50 – 100** | ≈ $3.0k – $5.9k | ≈ $14.7k – $29.4k |
+| **Info** | **Up to 50** | ≈ up to $3.0k | ≈ up to $14.7k |
 
 USD figures are approximate: "now" at ~$59/SOL on 2026-12-28, and "at ATH" at
 the SOL all-time high of $294.33 (January 2025). Both move with the SOL price.
 **SOL amounts are authoritative**; rewards and refunds are paid in SOL.
 
 **Rewards are not guaranteed.** The Hypercore team reviews the demonstrated impact of each valid finding and decides its severity classification, reward type, and final amount, which may be within or below the published band for that severity. The deposit refund rules for valid findings and valid duplicates are unchanged.
+
+**Reward vesting:** 25% of any reward is unlocked and paid immediately. The remaining 75% is locked for 12 months from the reward date and released after that lock period. The triage deposit is not subject to vesting: valid findings and valid duplicates receive the full 1 SOL deposit refund immediately after the final decision.
 
 Where a finding lands inside its band depends on demonstrated impact:
 whether it is remotely triggerable, whether it needs stake, keys, leader
@@ -328,7 +330,7 @@ finding publicly before the disclosure process below completes.
    paid **only to the address that sent the deposit** after triage
    confirms validity and severity; address-change requests are never
    accepted;
-   payment is not held hostage to the fix shipping. Valid duplicates: full
+   payment is not held hostage to the fix shipping. Reward vesting applies: 25% is paid immediately and 75% is locked for 12 months from the reward date; the deposit refund is paid in full immediately after the final decision and is not locked. Valid duplicates: full
    deposit refund. Invalid findings after appeal: deposit forfeited to
    the security fund. Every payout and refund transaction signature is
    shared with the reporter.
@@ -666,7 +668,7 @@ violations of applicable law.
   report without a valid deposit transaction hash is not triaged.
 - **Reward and refund are paid only to the address that sent the
   deposit.** Address-change requests are never accepted.
-- **Rewards:** Info 100–500 SOL (≈ $5.9k–$29.5k now; ≈ $29k–$147k at ATH), Low 500–1,000 SOL (≈ $29k–$59k; ATH ≈ $147k–$294k), Medium 1,000–5,000 SOL (≈ $59k–$294k; ATH ≈ $294k–$1.47M), High 5,000–25,000 SOL (≈ $294k–$1.47M; ATH ≈ $1.47M–$7.36M), Critical 25,000–100,000 SOL (≈ $1.47M–$5.87M; ATH ≈ $7.36M–$29.4M). Rewards are not guaranteed; the Hypercore team decides severity, reward type, and final amount.
+- **Rewards:** Info up to 50 SOL (≈ up to $3.0k now; ≈ up to $14.7k at ATH), Low 50–100 SOL (≈ $3.0k–$5.9k; ATH ≈ $14.7k–$29.4k), Medium 100–1,000 SOL (≈ $5.9k–$59k; ATH ≈ $29k–$294k), High 1,000–2,500 SOL (≈ $59k–$148k; ATH ≈ $294k–$736k), Critical 2,500–25,000 SOL (≈ $148k–$1.48M; ATH ≈ $736k–$7.36M). Rewards are not guaranteed; the Hypercore team decides severity, reward type, and final amount.
   ~$59/SOL on 2026-12-28; SOL amounts are authoritative.
 - Known issues in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) are duplicates:
   invalid, no reward, deposit handled per the rules above.
