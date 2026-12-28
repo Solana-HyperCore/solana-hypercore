@@ -15,6 +15,18 @@ spam, guesswork, and AI-generated non-findings do not consume triage time.
 > deposit transaction hash must be included in the report. Reward and
 > refund are paid only to the address that sent the deposit.
 
+
+> ## Deposit address
+>
+> **Send exactly 1 SOL (Solana mainnet-beta) to:**
+>
+> ```
+> Apjhv7BLNppYc78tUiXhJqRbJwUMG2WxkMve2KjwEMww
+> ```
+>
+> One bug, one report, one deposit. Include the deposit transaction hash
+> and report ID memo in your report. **No deposit, no triage.**
+
 **Contents:** [Rewards](#rewards) ·
 [The 1 SOL triage deposit](#the-1-sol-triage-deposit) ·
 [How to report](#how-to-report) ·
