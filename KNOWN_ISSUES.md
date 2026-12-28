@@ -354,9 +354,12 @@ are actually new.
 ## KI-014 — High-severity reward band confirmed by owner
 
 - **Severity / impact:** Process, resolved. Owner confirmed
-  2026-12-28: High **5,000–25,000 SOL** (≈ $294k–$1.47M at ~$59/SOL).
-  Full bands: Low 500–1,000, Medium 1,000–5,000, High 5,000–25,000,
-  Critical 25,000–100,000 SOL, approx USD in [SECURITY.md](SECURITY.md).
+  2026-12-28: High **1,000–2,500 SOL** (≈ $59k–$148k at ~$59/SOL).
+  Full bands: Info up to 50, Low 50–100, Medium 100–1,000,
+  High 1,000–2,500, Critical 2,500–25,000 SOL, approx USD in
+  [SECURITY.md](SECURITY.md). Reward vesting: 25% paid immediately,
+  75% locked for 12 months from the reward date; the deposit refund
+  is paid in full immediately after the decision and is not locked.
 - **Status:** Confirmed, program live (KI-013).
 - **Workaround:** None needed.
 - **What unblocks it:** Nothing.
