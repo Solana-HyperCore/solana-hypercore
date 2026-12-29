@@ -1,4 +1,6 @@
-# Security Policy and Bug Bounty Program
+# Security Policy — Up to $1.4 Million Bug Bounty
+
+## Up to 25,000 SOL in rewards for critical findings
 
 **Solana Hypercore** is a Solana validator engineered for deterministic
 execution, verified replay, and measurable performance. Security is not a
