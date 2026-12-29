@@ -34,7 +34,7 @@ partial, and what is not proven — in one place.**
 | Operating stage | Local execution, replay, and observer dry-run only |
 | Devnet join / vote / block production | **Not proven** |
 | Mainnet operation | **Not claimed; refused in code** (`mainnet-beta` is rejected by config validation) |
-| Bug bounty | **Not live** — see the root security policy; do not send any deposit |
+| Bug bounty | **LIVE** — up to $1.4 million (25,000 SOL); see [SECURITY.md](../SECURITY.md) |
 | Version | `0.1.0` pre-release marker (see [Release](RELEASE.md)) |
 
 This page is a dated snapshot, not a live feed. Test counts and
@@ -166,8 +166,7 @@ second ledger.
 - **100K TPS** (above) and measured small-operator economics.
 - **Independent security audit and continuous fuzzing.** Internal
   audits and self-review exist; no independent external audit has
-  been completed. The bug bounty program is **not live** until its
-  activation checklist is complete and announced by the owner.
+  been completed. The bug bounty program is **LIVE**; see [SECURITY.md](../SECURITY.md).
 - **Post-quantum admission.** PQ code is opt-in evaluation only,
   never accepted for admission, and no quantum-safety claim is made.
   See the [PQ study](SECURITY-MODEL.md).
