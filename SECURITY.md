@@ -544,6 +544,18 @@ repair), consensus and voting, key handling and the isolated signer,
 admission and authorization, RPC surfaces shipped with the validator, and
 build/release integrity of official artifacts.
 
+**In-scope paths in this repository:**
+
+| Path | What is in scope |
+| --- | --- |
+| `crates/shc-core/src/` | Validator core: execution, scheduling, sBPF runtime, state, snapshots, networking, consensus, voting, key handling, admission |
+| `crates/shc-cli/src/` | `hypercore` command-line interface and operator commands |
+| `crates/shc-oracle/src/` | Differential-testing oracle and replay comparison |
+| `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `Makefile`, `.github/workflows/` | Build, dependency, toolchain, and release integrity |
+| `docs/validator.toml.example` | Operator configuration defaults that affect security |
+
+Tests (`crates/*/tests/`), fixtures (`fixtures/`), documentation (`docs/`, `README.md`, `KNOWN_ISSUES.md`), and brand assets (`assets/`) are in scope only where a flaw there directly causes a security impact in the validator or operator funds/keys above; defects in tests, fixtures, or documentation alone are not rewarded.
+
 **Out of scope:**
 
 The following are out of scope for this program. Reports in these
