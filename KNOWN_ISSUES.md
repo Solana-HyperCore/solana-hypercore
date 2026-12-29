@@ -24,6 +24,19 @@ are actually new.
 > [SECURITY.md](SECURITY.md). Duplicates of entries on this page are
 > invalid and earn no reward. See KI-013 to KI-015.
 
+## Known-issue counts
+
+| Severity | Known issues |
+|---|---|
+| Critical | 11 |
+| High | 80 |
+| Medium | 145 |
+| Low | 115 |
+| Info | 16 |
+| **Total** | **367** |
+
+Counts cover the acknowledged-findings register below. KI-001 to KI-024 above it in the index are release/process gates listed separately.
+
 **Related:** [README](README.md) · [Security policy and bug bounty](SECURITY.md) ·
 [Final-product checklist](docs/STATUS.md) ·
 [Devnet activation gates](docs/STATUS.md) ·
@@ -326,15 +339,12 @@ are actually new.
 
 ## KI-012 — Audit reports removed; acknowledged findings registered here; no external audit
 
-- **Severity / impact:** Major gap. Internal/self-review audit lots were
-  run in December 2026. At the owner's direction the audit report files
-  have been removed from this repository, and every Acknowledged finding
-  is registered in the appendix below instead. **No independent external
+- **Severity / impact:** Major gap. Every acknowledged finding is registered in the unified register below. **No independent external
   audit has happened**, and self-testing is not an audit.
-- **Status:** Known. Findings in the acknowledged appendix are publicly
+- **Status:** Known. Findings in the acknowledged register are publicly
   known and out of scope for the bounty: duplicate reports are invalid,
   no reward.
-- **Workaround:** Search the appendix below before reporting; treat every
+- **Workaround:** Search the register below before reporting; treat every
   "audited" claim as internal-only until an external report exists.
 - **What unblocks it:** A named external auditor, a scoped published
   report, and findings fixed and re-tested.
@@ -368,7 +378,7 @@ are actually new.
 
 - **Severity / impact:** Process. Reports are filed through the
   GitHub Security tab (Private Vulnerability Reporting) of
-  `Solana-HyperCore/solana-Hypercore`; security@solanahypercore.com is fallback only.
+  `Solana-HyperCore/solana-hypercore`; security@solanahypercore.com is fallback only.
   Do not open a public issue for a security problem.
 - **Status:** Live reporting channel per [SECURITY.md](SECURITY.md).
 - **Workaround:** Use the fallback mailbox only if the Security tab
@@ -526,334 +536,392 @@ are actually new.
 
 ---
 
-## Acknowledged audit findings — known, do not report as new
+## Acknowledged findings — known, do not report as new
 
-Internal/self-review audit lots were run in December 2026. At the owner's direction the audit report files have been removed from this repository; every finding those lots left **Acknowledged** (including acknowledged remainders of partially fixed findings) is registered below instead, so researchers do not spend time rediscovering them. **A report duplicating any entry below is a known issue: invalid, no reward**, with deposit handling per [SECURITY.md](SECURITY.md). Proving impact *beyond* the stated title/severity is new and reportable under the live program. No independent external audit has happened; an external audit remains a production gate (KI-012).
+Every entry below is **already known and acknowledged**. A report duplicating an entry is a known issue: **invalid, no reward**, with deposit handling per [SECURITY.md](SECURITY.md). Proving impact materially beyond what an entry states is a new finding and reportable under the live program. No independent external audit has happened; an external audit remains a production gate (KI-012). Severity is the acknowledged potential if the component is wired as-is; several components are model/library code with no production caller yet, which does not make restating them a new finding.
 
-**142 acknowledged findings** (Critical 3, High 35, Medium 79, Low 25), deduplicated across audit lots 2–4; the earlier internal lot is superseded by those lots.
 
-### Acknowledged — Critical
+### Critical (11)
 
-| ID | Acknowledged finding | Status |
-|---|---|---|
-| D-D-02 | Bond, operator, and work key are not custody-bound | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-01 | Copied canonical root verifies as work | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-01 | Validator cannot join, vote, or produce blocks | Acknowledged — known issue, duplicate invalid/no reward |
+- **K-C-01 Bond, operator, and work key are not custody-bound.** Duplicate of this entry: invalid, no reward.
+- **K-C-02 Copied canonical root verifies as work.** Duplicate of this entry: invalid, no reward.
+- **K-C-03 Validator cannot join, vote, or produce blocks.** Duplicate of this entry: invalid, no reward.
+- **K-C-04 Model-finality pin revocable; conflicting root promoted via forged equivocation vote.** `consensus_runtime.rs:893,1147-1180` — Unauthenticated conflicting vote excludes pivotal validator, pin tally drops, pin removed and competing root promoted; finality non-monotonic. Duplicate of this entry: invalid, no reward.
+- **K-C-05 Two Keyguard instances double-sign (no inter-process exclusion).** `keyguard.rs:896,1016,1033,1893` — No flock/single-instance check; two servers with same seeds/state both pass double-sign check, sign conflicting hashes, last writer erases evidence. Duplicate of this entry: invalid, no reward.
+- **K-C-06 Keyguard has no trusted current slot; signer lockable at slot 2^32.** `keyguard.rs:1332,1385,1431` — First request may name ceiling slot, or ~9,938 requests walk slot forward; rollback refused forever, future votes pre-signed. Duplicate of this entry: invalid, no reward.
+- **K-C-07 Votor twin can cast mutually exclusive round-2 votes.** `votor_safety_twin.rs:1408-1500,956` — NotarizeFallback and SkipFallback both cast same slot; >3 notar-fallback intents emitted before cap; self-equivocation if wired. Duplicate of this entry: invalid, no reward.
+- **K-C-08 ALT SlotHashes from 300-entry blockhash queue closes tables ~212 slots early.** `pipeline.rs:743-756, blockhash_nonce.rs:113, alt_program.rs:127` — Canonical 512-slot set synthesized from 300 queue; deactivated tables resolvable/closable early, lamports withdrawable before cooldown. Duplicate of this entry: invalid, no reward.
+- **K-C-09 Compaction/recovery install overwrites journal append after fingerprint check.** `persist_compact.rs:2742,2955-2976,3109` — Append landing after final fingerprint is overwritten by staged journal; synced acknowledged batch silently lost. Duplicate of this entry: invalid, no reward.
+- **K-C-10 Small-operator verified-identity types cannot bind bond/operator/work key.** `small_operator_identity.rs:192-264, small_operator.rs:118-183` — Registration has no work pubkey, evaluated identity drops bond_id; attacker key substitution passes composition guard. Duplicate of this entry: invalid, no reward.
+- **K-C-11 Turbine QUIC reassembler bricks after 4,096 shreds; forged first copy poisons identity.** `canonical_net.rs:2684,3412-3435,3499-3512` — Completed set never pruned, no leader/Merkle check; genuine shred suppressed forever, ingress stalls within one large slot. Duplicate of this entry: invalid, no reward.
 
-### Acknowledged — High
+### High (80)
 
-| ID | Acknowledged finding | Status |
-|---|---|---|
-| A-A-02 | Admission control is fail-open: plain process_batch ignores an installed controller | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-03 | Advisory pin-bump PRs created with GITHUB_TOKEN will not trigger CI | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-01 | Blockhash lifetime enforcement is opt-in and fail-open by default | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-53 | Caller-asserted identity/stake/time is the recurring trust root | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-14 | Challenge seed can be ground or withheld; assignment is not a VRF | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-03 | Consensus votes/proposals are unauthenticated; no Tower/Alpenglow certificates | Acknowledged — known issue, duplicate invalid/no reward |
-| C-C-08 | CPI program-account binding is presence-only; owner/executable is unverified | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-15 | CRDS table: first-come Sybil fill, no eviction, byte-unbounded hard caps | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-04 | Documented install/upgrade flow stages the candidate unreadable by the service user that must preflight it | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-03 | First (possibly forged) vote wins; equivocator's first vote stays counted | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-30 | First-writer parent/ancestor records are unauthenticated and evictable | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-07 | Gossip peer quotas key on caller-asserted identity; no stake weighting | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-26 | Key isolation has no real external signer; digest signing is an oracle | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-10 | Live observer: first snapshot and first schedule are trusted absolutely | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-01 | Live RPC curl subprocess is PATH-resolved and inherits loader/TLS environment in two of three call sites | Acknowledged — known issue, duplicate invalid/no reward |
-| E4-05 | Marked "current" test count is already drifted, so the evidence gate is red and README's drift claim is wrong | Acknowledged — known issue, duplicate invalid/no reward |
-| C-C-12 | Native programs are classified/shape-validated, not executed | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-04 | Net-runtime Hello identity is claimed, not authenticated | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-02 | No QUIC transport; UDP ingestion is loopback/ephemeral only | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-18 | Persistence hashes are unkeyed; authentication is opt-in | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-22 | Plain (unauthenticated) ingest credits completeness, FEC recovery, and repair fulfilment | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-04 | PQ key registry is caller-held, not consensus state | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-06 | PQ libraries are unaudited / provisional; no side-channel review | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-05 | PQ replay protection has no durable store | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-02 | Release workflow: unpinned attestation action, tag/target mismatch, no pre-release gate | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-31 | Repair peer registry: unauthenticated endpoint/stake/version, first-come fill | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-12 | Repair serve gate is not bound to signed-request verification | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-37 | RPC has no rate limiting; batch + simulate is an amplification path | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-18 | RPC sendTransaction queues without signature verification or preflight | Acknowledged — known issue, duplicate invalid/no reward |
-| C-C-04 | sBPF/CPI execution is a research subset, not consensus execution | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-11 | Secret material handling is best-effort, with no HSM/KMS | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-22 | Snapshot bootstrap has no consensus proof and no Agave format | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-15 | TPU priority is caller-supplied and unverified, yet evicts queued transactions | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-44 | TPU queue: unverified priority and source identity enable starvation/Sybil | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-22 | Turbine fanout ordering is a non-canonical model; neighbour forwards missing | Acknowledged — known issue, duplicate invalid/no reward |
+- **K-H-01 Admission control is fail-open: plain process_batch ignores an installed controller.** Duplicate of this entry: invalid, no reward.
+- **K-H-02 Advisory pin-bump PRs created with GITHUB_TOKEN will not trigger CI.** Duplicate of this entry: invalid, no reward.
+- **K-H-03 Blockhash lifetime enforcement is opt-in and fail-open by default.** Duplicate of this entry: invalid, no reward.
+- **K-H-04 Caller-asserted identity/stake/time is the recurring trust root.** Duplicate of this entry: invalid, no reward.
+- **K-H-05 Challenge seed can be ground or withheld; assignment is not a VRF.** Duplicate of this entry: invalid, no reward.
+- **K-H-06 Consensus votes/proposals are unauthenticated; no Tower/Alpenglow certificates.** Duplicate of this entry: invalid, no reward.
+- **K-H-07 CPI program-account binding is presence-only; owner/executable is unverified.** Duplicate of this entry: invalid, no reward.
+- **K-H-08 CRDS table: first-come Sybil fill, no eviction, byte-unbounded hard caps.** Duplicate of this entry: invalid, no reward.
+- **K-H-09 Documented install/upgrade flow stages the candidate unreadable by the service user that must preflight it.** Duplicate of this entry: invalid, no reward.
+- **K-H-10 First (possibly forged) vote wins; equivocator's first vote stays counted.** Duplicate of this entry: invalid, no reward.
+- **K-H-11 First-writer parent/ancestor records are unauthenticated and evictable.** Duplicate of this entry: invalid, no reward.
+- **K-H-12 Gossip peer quotas key on caller-asserted identity; no stake weighting.** Duplicate of this entry: invalid, no reward.
+- **K-H-13 Key isolation has no real external signer; digest signing is an oracle.** Duplicate of this entry: invalid, no reward.
+- **K-H-14 Live observer: first snapshot and first schedule are trusted absolutely.** Duplicate of this entry: invalid, no reward.
+- **K-H-15 Live RPC curl subprocess is PATH-resolved and inherits loader/TLS environment in two of three call sites.** Duplicate of this entry: invalid, no reward.
+- **K-H-16 Marked "current" test count is already drifted, so the evidence gate is red and README's drift claim is wrong.** Duplicate of this entry: invalid, no reward.
+- **K-H-17 Native programs are classified/shape-validated, not executed.** Duplicate of this entry: invalid, no reward.
+- **K-H-18 Net-runtime Hello identity is claimed, not authenticated.** Duplicate of this entry: invalid, no reward.
+- **K-H-19 No QUIC transport; UDP ingestion is loopback/ephemeral only.** Duplicate of this entry: invalid, no reward.
+- **K-H-20 Persistence hashes are unkeyed; authentication is opt-in.** Duplicate of this entry: invalid, no reward.
+- **K-H-21 Plain (unauthenticated) ingest credits completeness, FEC recovery, and repair fulfilment.** Duplicate of this entry: invalid, no reward.
+- **K-H-22 PQ key registry is caller-held, not consensus state.** Duplicate of this entry: invalid, no reward.
+- **K-H-23 PQ libraries are unaudited / provisional; no side-channel review.** Duplicate of this entry: invalid, no reward.
+- **K-H-24 PQ replay protection has no durable store.** Duplicate of this entry: invalid, no reward.
+- **K-H-25 Release workflow: unpinned attestation action, tag/target mismatch, no pre-release gate.** Duplicate of this entry: invalid, no reward.
+- **K-H-26 Repair peer registry: unauthenticated endpoint/stake/version, first-come fill.** Duplicate of this entry: invalid, no reward.
+- **K-H-27 Repair serve gate is not bound to signed-request verification.** Duplicate of this entry: invalid, no reward.
+- **K-H-28 RPC has no rate limiting; batch + simulate is an amplification path.** Duplicate of this entry: invalid, no reward.
+- **K-H-29 RPC sendTransaction queues without signature verification or preflight.** Duplicate of this entry: invalid, no reward.
+- **K-H-30 sBPF/CPI execution is a research subset, not consensus execution.** Duplicate of this entry: invalid, no reward.
+- **K-H-31 Secret material handling is best-effort, with no HSM/KMS.** Duplicate of this entry: invalid, no reward.
+- **K-H-32 Snapshot bootstrap has no consensus proof and no Agave format.** Duplicate of this entry: invalid, no reward.
+- **K-H-33 TPU priority is caller-supplied and unverified, yet evicts queued transactions.** Duplicate of this entry: invalid, no reward.
+- **K-H-34 TPU queue: unverified priority and source identity enable starvation/Sybil.** Duplicate of this entry: invalid, no reward.
+- **K-H-35 Turbine fanout ordering is a non-canonical model; neighbour forwards missing.** Duplicate of this entry: invalid, no reward.
+- **K-H-36 Equivocation quarantine does not carry across bound-credit epochs; id rotation bypasses replay quarantine.** `small_operator_work_proof.rs:1367-1415,2973-3015, replay_contribution_ledger.rs:365-425` — Fresh ledger per epoch, quarantine keyed only by operator_id; equivocator earns again. Duplicate of this entry: invalid, no reward.
+- **K-H-37 Bound verifier never recomputes challenged/assigned set.** `small_operator.rs:207-265, small_operator_work_proof.rs:683-724` — Caller-supplied challenged set trusted; biased assigner gives allies easy chunks within quota. Duplicate of this entry: invalid, no reward.
+- **K-H-38 GuardedSigner bound signing lacks equivocation/slot-monotonicity protection.** `key_isolation.rs:1020,1438-1505` — No last slot/digest remembered; conflicting digests same slot or rollback sign with valid signatures. Duplicate of this entry: invalid, no reward.
+- **K-H-39 WS base58 notifications quadratic and re-encoded per target.** `ws_service.rs:182,827,897,1073-1095,2500,2695` — Naive O(n^2) base58, encoded to measure length and per fan-out target; 64KiB account stalls service. Duplicate of this entry: invalid, no reward.
+- **K-H-40 Oracle JSON parsers cap bytes/depth not node count; duplicate-key check quadratic.** `shc-oracle block_export.rs:102,506-514,752-781, census.rs:74,280,522` — 64MiB expands to >1GB tree / O(n^2) key checks from hostile RPC/file. Duplicate of this entry: invalid, no reward.
+- **K-H-41 Consensus equivocation detection rescans all votes per equivocator.** `consensus_runtime.rs:818,954-1053` — Within caps ~10^11 entry visits; quadratic tally recompute amplification. Duplicate of this entry: invalid, no reward.
+- **K-H-42 sBPF version 0-3 accepted but semantics always V3.** `sbpf.rs:1165-1167,1819,1937-1955` — call/callx/JMP32 version rules ignored; V0-V2 programs mis-execute, crafted encodings over-accepted. Duplicate of this entry: invalid, no reward.
+- **K-H-43 ALU32 add/sub/mul zero-extend instead of sign-extend.** `sbpf.rs:7766-7794` — add32/sub32/mul32 results diverge from canonical upper half; later compares/stores diverge. Duplicate of this entry: invalid, no reward.
+- **K-H-44 PDA syscalls abort on derivation failure instead of r0=1.** `sbpf.rs:3918` — On-curve/exhausted bump aborts VM; programs handling failure branch fail here, commit on chain. Duplicate of this entry: invalid, no reward.
+- **K-H-45 CPI data-write bypasses realloc growth limit and rent.** `sbpf.rs:5082-5119, exec.rs:1746-1813` — Owned account grows 0 to 10MiB in one dispatch, can land with 1 lamport; bridge netting/exemption incomplete. Duplicate of this entry: invalid, no reward.
+- **K-H-46 Rent epoch non-monotonic: rent evasion or fabricated arrears.** `bank_accounts.rs:170-177,1738-1815,2079-2085` — Rewrite with current rent_epoch defers rent forever; past epoch charges arrears/purge. Duplicate of this entry: invalid, no reward.
+- **K-H-47 Rent distributable deducted but never credited or preserved.** `bank_accounts.rs:1519,2105-2158,2285-2295` — Supply shrinks by burn+distributable; owed rent record deleted on rooting. Duplicate of this entry: invalid, no reward.
+- **K-H-48 Live state unbounded but snapshot caps 1M accounts: unpersistable state.** `state.rs:458-512, pipeline.rs:3325-3335, persist.rs:198,1062-1085` — Dust accounts grow past cap; node executes but can never save/restart. Duplicate of this entry: invalid, no reward.
+- **K-H-49 Bank retained history unbounded across forks.** `bank_accounts.rs:510-545,1493-1504,1780-1795` — Per-bank limits only; 1,024 forks retain divergent versions, memory multiple of configured bound. Duplicate of this entry: invalid, no reward.
+- **K-H-50 Bootstrap snapshot bound 256GiB/stage, 1TiB/chain vs 1GiB sync/persist caps.** `snapshot_bootstrap.rs:145-147,786, snapshot_sync.rs:109, persist.rs:221` — Oversized manifest commits bandwidth/disk to snapshot that can never load. Duplicate of this entry: invalid, no reward.
+- **K-H-51 Snapshot-sync allocation amplification and triple-copy assembly.** `snapshot_sync.rs:706-723,985-1012` — Manifest geometry allocates tens of MB pre-chunk; assembly peak >3x total_len, >3GiB at cap. Duplicate of this entry: invalid, no reward.
+- **K-H-52 Duplicate journal retry does not bind next_seq_after; can brick replay.** `persist.rs:2108-2180, persist_compact.rs:991-1002` — Retry with different claimed seq accepted, later append hash-chained then replay refuses permanently. Duplicate of this entry: invalid, no reward.
+- **K-H-53 Recovery progress floor caps pruned count at per-file cap: stale rollback.** `persist_compact.rs:1595-1600,2695-2710,3131-3243` — Lifetime pruned >1M capped, stale generation passes not-stale check and installs over newer history. Duplicate of this entry: invalid, no reward.
+- **K-H-54 Save paths materialize full encoding before size check, decode generations under lock.** `persist.rs:812-842,1062-1140,3174-3208` — Several GiB peak at cap; lock-held decodes stall appenders. Duplicate of this entry: invalid, no reward.
+- **K-H-55 Compaction hard-codes classic rent/no blockhash queue.** `persist_compact.rs:1561-1661, persist.rs:2354-2460` — Restart-configured journals cannot compact; grow to caps, appends refuse. Duplicate of this entry: invalid, no reward.
+- **K-H-56 ShredVersionGate Exact(0) silently disables gate.** `gossip_crds.rs:318-334` — Exact(0) admits all shred versions at admission/selection; wrong-cluster peers admitted. Duplicate of this entry: invalid, no reward.
+- **K-H-57 Per-IP QUIC caps key exact IpAddr: v4-mapped and IPv6 /64 evasion.** `tpu_service.rs:2702,2790, canonical_net.rs:4632,4672` — Address rotation doubles/freshens caps and churn; connection-table Sybil fill. Duplicate of this entry: invalid, no reward.
+- **K-H-58 Stake per-connection not per-peer: sibling keeps staked reserve after downgrade.** `tpu_service.rs:2862,2968-3025` — Downgraded peer spends reserve via sibling; shared bucket last-writer-wins. Duplicate of this entry: invalid, no reward.
+- **K-H-59 Expired connections not swept before cap checks.** `tpu_service.rs:2790-2967, canonical_net.rs:4672-4700` — Expired authenticated connections lock out honest newcomers, burn churn token. Duplicate of this entry: invalid, no reward.
+- **K-H-60 TPU buffered-bytes cap global-only: trickling partial streams pin pool.** `canonical_net.rs:4538-4550,4749-4880` — One IP pins ~63% of 8MiB pool, chunk refresh defeats TTL; slowloris starves ingress. Duplicate of this entry: invalid, no reward.
+- **K-H-61 RPC snapshot no freshness: getHealth/getSlot ok forever on stale state.** `rpc_service.rs:1428-1445,2335-2342,3043-3075` — No timestamp/age; stalled updater serves old slot labelled healthy. Duplicate of this entry: invalid, no reward.
+- **K-H-62 getLatestBlockhash returns processed blockhash under finalized context.** `rpc_service.rs:1497-1530,3100-3124` — Finalized context paired with processed/fork blockhash; client expiry math wrong. Duplicate of this entry: invalid, no reward.
+- **K-H-63 Notification fan-out silently truncates, no dropped counter.** `rpc_service.rs:119,1798-1825,3829-3931` — Newest subscribers starved, terminal notifications lost, monitoring blind. Duplicate of this entry: invalid, no reward.
+- **K-H-64 slot_notifications bypass snapshot/monotonicity/commitment ceilings.** `rpc_service.rs:3746-3788` — Inflated caller root delivers finalized notifications beyond actual finalized slot. Duplicate of this entry: invalid, no reward.
+- **K-H-65 state demo --force is no-op: files overwritten/deleted without it.** `shc-cli main.rs:1034-1167` — Pointing at dir with demo-named files destroys contents despite help implying force gate. Duplicate of this entry: invalid, no reward.
+- **K-H-66 Config/data-dir symlink checks final-component-only, canonical target unvalidated.** `main.rs:1578-1848, validator_runtime.rs:2885-2906` — Symlinked parent to forbidden dir passes doctor; config substitution TOCTOU. Duplicate of this entry: invalid, no reward.
+- **K-H-67 Derived Debug on ValidatorNodeConfig leaks rpc_url API key.** `validator_runtime.rs:2463-2481,2963-2967,3330-3338` — {:?} logging emits unredacted provider URL defeating redaction. Duplicate of this entry: invalid, no reward.
+- **K-H-68 WS sessions closed silently on label eviction/auth expiry.** `ws_service.rs:1553-1562,2619-2638` — Transport/model diverge, half-open sockets, clients cut without close frames. Duplicate of this entry: invalid, no reward.
+- **K-H-69 Auth lockout keyed by claimed label: victim-principal DoS.** `ws_service.rs:1510-1692` — 5 failed auths under victim label lock legitimate principal, repeatable. Duplicate of this entry: invalid, no reward.
+- **K-H-70 Readiness Healthy on frozen evidence; rates lifetime-cumulative.** `validator_runtime.rs:1940-1955,3842-4035` — Frozen tip + resource samples stays Healthy while ingest/replay dead. Duplicate of this entry: invalid, no reward.
+- **K-H-71 OperatorStatus health Healthy for zero roots/invalid snapshots, no freshness.** `operator_status.rs:646-785` — Placeholder snapshot renders healthy/valid; monitors green on invalid state. Duplicate of this entry: invalid, no reward.
+- **K-H-72 Intra-batch duplicate set poisons resubmission after non-landing attempt.** `pipeline.rs:1407-1511` — Non-consumed id later in batch classified duplicate, valid tx silently dropped. Duplicate of this entry: invalid, no reward.
+- **K-H-73 Loaded-accounts size ignores 64B/account + 8248B/ALT canonical terms.** `pipeline.rs:3119-3638, compute_budget.rs:1184-1186` — Undercount passes load locally, canonical rejects; block cost understated. Duplicate of this entry: invalid, no reward.
+- **K-H-74 Default CU classifies ALT/Stake/Vote at 200k: priority fee inflated ~34x.** `pipeline.rs:2332-2428, compute_budget.rs:663-702` — Native builtins charged sBPF default when price set without limit. Duplicate of this entry: invalid, no reward.
+- **K-H-75 Admission CU estimate 3,000 for instructions executed under 200k bound.** `pipeline.rs:1923-1937,2837-2857` — Admission admits ~66x bound-program work than priced. Duplicate of this entry: invalid, no reward.
+- **K-H-76 Seen-ID expiry stripped on snapshot/restart restore; eviction flood replays still-valid transaction.** `persist.rs:787-803`, `exec.rs:214-228,436-443`, `pipeline.rs:1451-1455` — Snapshot persists bare seen IDs, restore re-records them evictable (no last-valid height) while blockhash queue survives restart; flood evicts a landed ID in sorted order and the original signed transfer debits again within validity. Duplicate of this entry: invalid, no reward.
+- **K-H-77 Restart silently drops admission controller, explicit ALT context, and limits.** `persist.rs:2599-2612,2825-2836`, `pipeline.rs:676-694,743-756,918-935` — RestartState omits admission/ALT context/limits; rebuilt pipeline is admission-free and falls back to queue-derived SlotHashes, reopening early ALT close. Duplicate of this entry: invalid, no reward.
+- **K-H-78 Votor twin self-equivocation is signable and undetectable end-to-end.** `votor_safety_twin.rs:1408-1500`, `key_isolation.rs:1198,1255-1265,1438-1505`, `consensus_model.rs:1510-1529` — Mutually exclusive votes both sign via GuardedSigner, classifier misses round-2 pairs, rotation returns old signer and misattributes audit entry. Duplicate of this entry: invalid, no reward.
+- **K-H-79 Duplicate instruction metas clone full account data per meta before 64-account cap.** `shc-oracle sbpf_pipeline.rs:2379-2392`, `sbpf_devnet.rs:164,391`, `wire.rs:551-564` — ~1,030 indices to one 10 MiB account clone ~10 GiB from a 1,232-byte transaction in replay path. Duplicate of this entry: invalid, no reward.
+- **K-H-80 Third oracle JSON parser has no global node cap.** `shc-oracle devnet_accounts.rs:110,246,1181-1190` — Depth/key/item caps but no total-node cap; 32 MiB hostile RPC response expands past 1 GiB tree. Duplicate of this entry: invalid, no reward.
 
-### Acknowledged — Medium
+### Medium (145)
 
-| ID | Acknowledged finding | Status |
-|---|---|---|
-| A-A-06 | A forged state diff can rewrite system-owned accounts and create program-owned data accounts | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-12 | Account locks cover only declared accounts; lookup tables are operator-trusted and unlocked | Acknowledged — known issue, duplicate invalid/no reward |
-| A4-05 | Account version/nonce reset on delete-and-recreate defeats stale-diff guard (ABA) | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-19 | Account-data cloning amplification in execution | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-10 | Activation authority is caller-constructed, not governance | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-51 | Admission controller trusts declared class/cost inputs | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-14 | Admission cost model undercharges data-heavy and Memo work | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-15 | Admission fairness: one source can fill the queue; bursts reset on restart | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-25 | Ancestor/orphan resolution trusts assertions and placeholders | Acknowledged — known issue, duplicate invalid/no reward |
-| E4-15 | Audit bundle seals successfully over a failed dependency audit; scope misses root build config; verify ignores bundle subdirectories remainder | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-11 | Audit-package manifest records content only: modes, exec bits, and empty dirs are invisible | Acknowledged — known issue, duplicate invalid/no reward |
-| C4-11 | Bank state-root construction allocates six vectors per account; live_accounts scans the whole index and each account's history | Acknowledged — known issue, duplicate invalid/no reward |
-| E4-16 | Bench bundle can "pass" on self-reported numbers: TPS unverified, roots pinned only for smoke config, dirty tree and binary swap u remainder | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-09 | bench-bundle honours an external CARGO_TARGET_DIR and runs steps against a stale binary after a failed build | Acknowledged — known issue, duplicate invalid/no reward |
-| D4-45 | Bound commitment salt entropy and early/late equivocation gaps | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-10 | check.sh unsets CARGO_TARGET_DIR then reads it: the external-target opt-in is dead code | Acknowledged — known issue, duplicate invalid/no reward |
-| E4-08 | CI does not run several claimed gates; shellcheck is optional and main-branch runs can be cancelled | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-05 | CI installs shellcheck unpinned via sudo apt, and the runner image floats | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-12 | CLI bench budgets are per-flag only; combined maxima are a local resource-exhaustion footgun | Acknowledged — known issue, duplicate invalid/no reward |
-| E4-10 | Dependabot grouping/coverage gaps: grouped minor+patch, no cooldown, toolchain and advisory pin untracked | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-10 | Diff sync declares completion from target-reported height without root verification | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-08 | docs/SUPPLY-CHAIN.md quotes a stale Cargo.lock hash and a superseded run record | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-03 | Duplicate, expired and unsupported transactions pay full auth/convert cost before rejection | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-19 | Duplicate-shred assembler: unauthenticated conflict destroys honest assembly | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-32 | Empty/malformed repair responses burn attempts without peer penalty | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-50 | Fragment reassembly: first-copy squatting with self-computed digests | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-16 | Future wallclock and maximal outset pin CRDS values | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-16 | Gossip pull/push selection is O(table) with reparsing per request | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-14 | Headline status claims contradict each other across README, CONTRACT, SECURITY, and checklist dates | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-24 | Identity workflow evidence is caller-supplied and unverified | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-13 | Internal Transaction encode/decode + execute_batch composition has no authorization at all | Acknowledged — known issue, duplicate invalid/no reward |
-| D4-36 | Keypair check ignores ACLs, skips owner check off Linux, and binds no content | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-07 | Known-answer coverage is partial, not ACVP/Wycheproof | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-32 | Live observer support exclusion resets each snapshot, accepting regressed votes | Acknowledged — known issue, duplicate invalid/no reward |
-| A4-10 | Lookup-table resolution is a stale, operator-trusted snapshot; table account can mutate mid-batch | Acknowledged — known issue, duplicate invalid/no reward |
-| C4-13 | Native strict CPI gate passes shapes whose real execution prerequisites are unchecked | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-15 | No secret scanning in CI; .gitignore leaves release/upgrade artefacts committable | Acknowledged — known issue, duplicate invalid/no reward |
-| E4-23 | No signed release/provenance pipeline; upgrade hash is operator-typed from the same channel as the binary | Acknowledged — known issue, duplicate invalid/no reward |
-| C-M-12 | Non-zero guest exit treated as success for rollback | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-13 | Parent-link eviction removes the highest slot, not the oldest | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-13 | Priority fees buy no ordering, and the fee-paying admission class is never used | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-05 | Public trust-boundary APIs let callers bypass authorization and invariants | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-20 | Pull filter is a CPU-amplification and eclipse lever | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-07 | Purge tombstones grow unboundedly and do not survive restore | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-13 | QUIC admission labels anonymous asserted stake as Staked | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-48 | QUIC boundary model keys connections by address, not identity/stake | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-14 | QUIC max_stream_bytes budget is configured but never enforced | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-11 | Reader-thread error frames can interleave with runtime replies | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-16 | Receipt/credit ledgers are in-memory and single-checker | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-28 | Repair nonce replay set clears entirely at 65,536 entries | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-26 | Repair nonces are deterministic, collidable, and replay window clears wholesale | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-28 | Repair peer selection trusts claimed stake and is predictable | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-11 | Repair replay cache fails closed under flood and purges approximately | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-10 | Repair request nonces are predictable sequential counters | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-30 | Repair tick/select_peer amplification: full sort and full peer scan per dispatch | Acknowledged — known issue, duplicate invalid/no reward |
-| D4-13 | Replay-guard snapshot has no rollback resistance | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-14 | Runtime proposals are unauthenticated and parentless; fork choice ignores ancestry | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-07 | SBOM and supply-chain check omit every non-Cargo input; workspace components get crates.io purls | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-11 | Scheduler canonical-order precondition is unenforced | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-10 | Scheduler materializes reader fan-in edges and allocates hash sets per transaction | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-09 | Seen-id window: over-reservation, large default memory, silent restore truncation | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-33 | Serve gate: Sybil identities, duplicate-window eviction, unweighted amplification | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-27 | Shred-ingest repair candidate generation is unbounded relative to batch size | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-23 | Signature verification runs before low-cost admission gates in authenticated ingest | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-12 | Single runtime thread can be stalled by one slow peer | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-24 | Slot table can be pinned by in-progress attacker slots; first slot has no horizon | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-23 | Snapshot-sync manifest carries no identity; shard/partial claims can mislead | Acknowledged — known issue, duplicate invalid/no reward |
-| D-D-25 | Stake workflow is a model: bare-pubkey signers and non-canonical ramp | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-08 | State root is O(entire state) after any commit, with a full preimage allocation | Acknowledged — known issue, duplicate invalid/no reward |
-| A4-06 | State root recomputed over all accounts and data on every batch | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-18 | systemd units and timer: timeout/env mismatch, tmpfiles mode enforcement, no alert wiring | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-49 | TCP simulation node: unauthenticated state mutation and permanent stall | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-18 | Thread spawning per stage/wave with inconsistent caps and static-chunk stragglers | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-16 | TPU dedup eviction can forget a still-queued transaction | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-45 | TPU drain is quadratic; config rates/bursts uncapped | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-31 | TPU priority and expiry are caller-asserted; no fairness or eviction | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-04 | Transaction id binds only the first signature, so distinct multi-signer transactions alias | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-29 | Turbine retransmit budget charges per shred, not per child (up to 200× amplification) | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-43 | WS clock poisoning and account-update suppression across forks | Acknowledged — known issue, duplicate invalid/no reward |
+- **K-M-01 A forged state diff can rewrite system-owned accounts and create program-owned data accounts.** Duplicate of this entry: invalid, no reward.
+- **K-M-02 Account locks cover only declared accounts; lookup tables are operator-trusted and unlocked.** Duplicate of this entry: invalid, no reward.
+- **K-M-03 Account version/nonce reset on delete-and-recreate defeats stale-diff guard (ABA).** Duplicate of this entry: invalid, no reward.
+- **K-M-04 Account-data cloning amplification in execution.** Duplicate of this entry: invalid, no reward.
+- **K-M-05 Activation authority is caller-constructed, not governance.** Duplicate of this entry: invalid, no reward.
+- **K-M-06 Admission controller trusts declared class/cost inputs.** Duplicate of this entry: invalid, no reward.
+- **K-M-07 Admission cost model undercharges data-heavy and Memo work.** Duplicate of this entry: invalid, no reward.
+- **K-M-08 Admission fairness: one source can fill the queue; bursts reset on restart.** Duplicate of this entry: invalid, no reward.
+- **K-M-09 Ancestor/orphan resolution trusts assertions and placeholders.** Duplicate of this entry: invalid, no reward.
+- **K-M-10 Audit bundle seals successfully over a failed dependency audit; scope misses root build config; verify ignores bundle subdirectories remainder.** Duplicate of this entry: invalid, no reward.
+- **K-M-11 Audit-package manifest records content only: modes, exec bits, and empty dirs are invisible.** Duplicate of this entry: invalid, no reward.
+- **K-M-12 Bank state-root construction allocates six vectors per account; live_accounts scans the whole index and each account's history.** Duplicate of this entry: invalid, no reward.
+- **K-M-13 Bench bundle can "pass" on self-reported numbers: TPS unverified, roots pinned only for smoke config, dirty tree and binary swap u remainder.** Duplicate of this entry: invalid, no reward.
+- **K-M-14 bench-bundle honours an external CARGO_TARGET_DIR and runs steps against a stale binary after a failed build.** Duplicate of this entry: invalid, no reward.
+- **K-M-15 Bound commitment salt entropy and early/late equivocation gaps.** Duplicate of this entry: invalid, no reward.
+- **K-M-16 check.sh unsets CARGO_TARGET_DIR then reads it: the external-target opt-in is dead code.** Duplicate of this entry: invalid, no reward.
+- **K-M-17 CI does not run several claimed gates; shellcheck is optional and main-branch runs can be cancelled.** Duplicate of this entry: invalid, no reward.
+- **K-M-18 CI installs shellcheck unpinned via sudo apt, and the runner image floats.** Duplicate of this entry: invalid, no reward.
+- **K-M-19 CLI bench budgets are per-flag only; combined maxima are a local resource-exhaustion footgun.** Duplicate of this entry: invalid, no reward.
+- **K-M-20 Dependabot grouping/coverage gaps: grouped minor+patch, no cooldown, toolchain and advisory pin untracked.** Duplicate of this entry: invalid, no reward.
+- **K-M-21 Diff sync declares completion from target-reported height without root verification.** Duplicate of this entry: invalid, no reward.
+- **K-M-22 docs/SUPPLY-CHAIN.md quotes a stale Cargo.lock hash and a superseded run record.** Duplicate of this entry: invalid, no reward.
+- **K-M-23 Duplicate, expired and unsupported transactions pay full auth/convert cost before rejection.** Duplicate of this entry: invalid, no reward.
+- **K-M-24 Duplicate-shred assembler: unauthenticated conflict destroys honest assembly.** Duplicate of this entry: invalid, no reward.
+- **K-M-25 Empty/malformed repair responses burn attempts without peer penalty.** Duplicate of this entry: invalid, no reward.
+- **K-M-26 Fragment reassembly: first-copy squatting with self-computed digests.** Duplicate of this entry: invalid, no reward.
+- **K-M-27 Future wallclock and maximal outset pin CRDS values.** Duplicate of this entry: invalid, no reward.
+- **K-M-28 Gossip pull/push selection is O(table) with reparsing per request.** Duplicate of this entry: invalid, no reward.
+- **K-M-29 Headline status claims contradict each other across README, CONTRACT, SECURITY, and checklist dates.** Duplicate of this entry: invalid, no reward.
+- **K-M-30 Identity workflow evidence is caller-supplied and unverified.** Duplicate of this entry: invalid, no reward.
+- **K-M-31 Internal Transaction encode/decode + execute_batch composition has no authorization at all.** Duplicate of this entry: invalid, no reward.
+- **K-M-32 Keypair check ignores ACLs, skips owner check off Linux, and binds no content.** Duplicate of this entry: invalid, no reward.
+- **K-M-33 Known-answer coverage is partial, not ACVP/Wycheproof.** Duplicate of this entry: invalid, no reward.
+- **K-M-34 Live observer support exclusion resets each snapshot, accepting regressed votes.** Duplicate of this entry: invalid, no reward.
+- **K-M-35 Lookup-table resolution is a stale, operator-trusted snapshot; table account can mutate mid-batch.** Duplicate of this entry: invalid, no reward.
+- **K-M-36 Native strict CPI gate passes shapes whose real execution prerequisites are unchecked.** Duplicate of this entry: invalid, no reward.
+- **K-M-37 No secret scanning in CI; .gitignore leaves release/upgrade artefacts committable.** Duplicate of this entry: invalid, no reward.
+- **K-M-38 No signed release/provenance pipeline; upgrade hash is operator-typed from the same channel as the binary.** Duplicate of this entry: invalid, no reward.
+- **K-M-39 Non-zero guest exit treated as success for rollback.** Duplicate of this entry: invalid, no reward.
+- **K-M-40 Parent-link eviction removes the highest slot, not the oldest.** Duplicate of this entry: invalid, no reward.
+- **K-M-41 Priority fees buy no ordering, and the fee-paying admission class is never used.** Duplicate of this entry: invalid, no reward.
+- **K-M-42 Public trust-boundary APIs let callers bypass authorization and invariants.** Duplicate of this entry: invalid, no reward.
+- **K-M-43 Pull filter is a CPU-amplification and eclipse lever.** Duplicate of this entry: invalid, no reward.
+- **K-M-44 Purge tombstones grow unboundedly and do not survive restore.** Duplicate of this entry: invalid, no reward.
+- **K-M-45 QUIC admission labels anonymous asserted stake as Staked.** Duplicate of this entry: invalid, no reward.
+- **K-M-46 QUIC boundary model keys connections by address, not identity/stake.** Duplicate of this entry: invalid, no reward.
+- **K-M-47 QUIC max_stream_bytes budget is configured but never enforced.** Duplicate of this entry: invalid, no reward.
+- **K-M-48 Reader-thread error frames can interleave with runtime replies.** Duplicate of this entry: invalid, no reward.
+- **K-M-49 Receipt/credit ledgers are in-memory and single-checker.** Duplicate of this entry: invalid, no reward.
+- **K-M-50 Repair nonce replay set clears entirely at 65,536 entries.** Duplicate of this entry: invalid, no reward.
+- **K-M-51 Repair nonces are deterministic, collidable, and replay window clears wholesale.** Duplicate of this entry: invalid, no reward.
+- **K-M-52 Repair peer selection trusts claimed stake and is predictable.** Duplicate of this entry: invalid, no reward.
+- **K-M-53 Repair replay cache fails closed under flood and purges approximately.** Duplicate of this entry: invalid, no reward.
+- **K-M-54 Repair request nonces are predictable sequential counters.** Duplicate of this entry: invalid, no reward.
+- **K-M-55 Repair tick/select_peer amplification: full sort and full peer scan per dispatch.** Duplicate of this entry: invalid, no reward.
+- **K-M-56 Replay-guard snapshot has no rollback resistance.** Duplicate of this entry: invalid, no reward.
+- **K-M-57 Runtime proposals are unauthenticated and parentless; fork choice ignores ancestry.** Duplicate of this entry: invalid, no reward.
+- **K-M-58 SBOM and supply-chain check omit every non-Cargo input; workspace components get crates.io purls.** Duplicate of this entry: invalid, no reward.
+- **K-M-59 Scheduler canonical-order precondition is unenforced.** Duplicate of this entry: invalid, no reward.
+- **K-M-60 Scheduler materializes reader fan-in edges and allocates hash sets per transaction.** Duplicate of this entry: invalid, no reward.
+- **K-M-61 Seen-id window: over-reservation, large default memory, silent restore truncation.** Duplicate of this entry: invalid, no reward.
+- **K-M-62 Serve gate: Sybil identities, duplicate-window eviction, unweighted amplification.** Duplicate of this entry: invalid, no reward.
+- **K-M-63 Shred-ingest repair candidate generation is unbounded relative to batch size.** Duplicate of this entry: invalid, no reward.
+- **K-M-64 Signature verification runs before low-cost admission gates in authenticated ingest.** Duplicate of this entry: invalid, no reward.
+- **K-M-65 Single runtime thread can be stalled by one slow peer.** Duplicate of this entry: invalid, no reward.
+- **K-M-66 Slot table can be pinned by in-progress attacker slots; first slot has no horizon.** Duplicate of this entry: invalid, no reward.
+- **K-M-67 Snapshot-sync manifest carries no identity; shard/partial claims can mislead.** Duplicate of this entry: invalid, no reward.
+- **K-M-68 Stake workflow is a model: bare-pubkey signers and non-canonical ramp.** Duplicate of this entry: invalid, no reward.
+- **K-M-69 State root is O(entire state) after any commit, with a full preimage allocation.** Duplicate of this entry: invalid, no reward.
+- **K-M-70 State root recomputed over all accounts and data on every batch.** Duplicate of this entry: invalid, no reward.
+- **K-M-71 systemd units and timer: timeout/env mismatch, tmpfiles mode enforcement, no alert wiring.** Duplicate of this entry: invalid, no reward.
+- **K-M-72 TCP simulation node: unauthenticated state mutation and permanent stall.** Duplicate of this entry: invalid, no reward.
+- **K-M-73 Thread spawning per stage/wave with inconsistent caps and static-chunk stragglers.** Duplicate of this entry: invalid, no reward.
+- **K-M-74 TPU dedup eviction can forget a still-queued transaction.** Duplicate of this entry: invalid, no reward.
+- **K-M-75 TPU drain is quadratic; config rates/bursts uncapped.** Duplicate of this entry: invalid, no reward.
+- **K-M-76 TPU priority and expiry are caller-asserted; no fairness or eviction.** Duplicate of this entry: invalid, no reward.
+- **K-M-77 Transaction id binds only the first signature, so distinct multi-signer transactions alias.** Duplicate of this entry: invalid, no reward.
+- **K-M-78 Turbine retransmit budget charges per shred, not per child (up to 200× amplification).** Duplicate of this entry: invalid, no reward.
+- **K-M-79 WS clock poisoning and account-update suppression across forks.** Duplicate of this entry: invalid, no reward.
+- **K-M-80 process_batch_admitted one source/timestamp; queue/reserve/starvation dead.** `pipeline.rs:918-1005` — Aggregator charges all users one bucket; fairness properties fail at seam. Duplicate of this entry: invalid, no reward.
+- **K-M-81 Every batch scans/parses every ALT-owned account.** `pipeline.rs:1173-1215` — O(state) per batch even legacy; funded tables permanently raise batch cost. Duplicate of this entry: invalid, no reward.
+- **K-M-82 Batch compute budget ignores scheduler/block cost terms.** `pipeline.rs:2802-2805, compute_budget.rs:1852` — Signatures/locks/data/precompiles free; local block exceeds canonical packing. Duplicate of this entry: invalid, no reward.
+- **K-M-83 TPU/RPC ingress rejects all v1 transactions pipeline accepts.** `tpu_service.rs:102,247-286, rpc_service.rs:82, wire_v1.rs:64` — Majority format cannot enter via ingress queues. Duplicate of this entry: invalid, no reward.
+- **K-M-84 Two credit paths omit per-identity work burn; digests reusable across epochs.** `small_operator_work_proof.rs:2196-2285, replay_contribution_ledger.rs:211-1005` — Split identities cheaper than model; burn proof replayed epoch to epoch. Duplicate of this entry: invalid, no reward.
+- **K-M-85 max_total_weight first-come exclusion / whole-epoch liveness lever.** `small_operator_identity.rs:538-575, replay_contribution_ledger.rs:467-473` — Whale fills cap zeroing honest, or settlement rejects entire epoch. Duplicate of this entry: invalid, no reward.
+- **K-M-86 Signed equivocation evidence escapes if invalid-shaped or wrong epoch.** `small_operator_work_proof.rs:1030-1115, replay_contribution_ledger.rs:494-570` — Conflicting signed claims never signature-checked/recorded in those shapes. Duplicate of this entry: invalid, no reward.
+- **K-M-87 Duplicate signature verification and per-batch public-value enumeration amplification.** `small_operator_work_proof.rs:1025-1075,2540-3210` — No dedupe before Ed25519; up to ~6M hash derivations per tiny batch. Duplicate of this entry: invalid, no reward.
+- **K-M-88 Replication/quota ranks seedless and grindable.** `contribution.rs:811-845, replay_contribution_ledger.rs:1065-1085` — Offline grinding wins replication/quota slots before registration closes. Duplicate of this entry: invalid, no reward.
+- **K-M-89 Relayed/archived counts no rate bound; coverage does not scale score.** `contribution.rs:520-670` — 1s/1-permille receipt claims cap relay/archive score, dilutes honest. Duplicate of this entry: invalid, no reward.
+- **K-M-90 QuotaCarry not integrated: small operators floored to zero forever.** `small_operator_identity.rs:626-1380` — Bonded small operator quota zero every epoch, never earns. Duplicate of this entry: invalid, no reward.
+- **K-M-91 Credited pairs bare tuples, allocation stateless: invented/double allocation.** `small_operator_identity.rs:1356-1380, small_operator.rs:567-615` — Invented/cross-epoch/already-allocated pairs get fresh allocation. Duplicate of this entry: invalid, no reward.
+- **K-M-92 bound_work_key operator-specific defeats replication duplicate detection.** `contribution.rs:825-845,1687-1697, small_operator_work_proof.rs:362-380` — Same chunk copies by many identities each earn raw score. Duplicate of this entry: invalid, no reward.
+- **K-M-93 Commit/disclosure/response windows no maximum duration.** `small_operator_work_proof.rs:335-348,1004-1765` — Long windows prove knowledge by distant deadline, not timely execution. Duplicate of this entry: invalid, no reward.
+- **K-M-94 Salt/expected-response reuse across epochs untracked.** `small_operator_work_proof.rs:2400-3015` — Known old response freshly committed next epoch; copier earns without executing. Duplicate of this entry: invalid, no reward.
+- **K-M-95 CODEOWNERS bare org handle invalid, review routing void.** `.github/CODEOWNERS:5-20` — @Solana-HyperCore not user/team; no reviewer requested for security paths. Duplicate of this entry: invalid, no reward.
+- **K-M-96 Release docs describe nonexistent workflow and contradictory SBOM.** `docs/RELEASE.md:43-131, CHANGELOG.md:5-13` — Operator cannot dispatch, verification downloads nonexistent SBOM; fake/genuine indistinguishable. Duplicate of this entry: invalid, no reward.
+- **K-M-97 CI installs unpinned cargo-audit, audits unpinned advisory DB.** `.github/workflows/ci.yml:150-154` — Floating tool runs unreviewed in CI, results non-reproducible. Duplicate of this entry: invalid, no reward.
+- **K-M-98 Dependency audit only push/PR, no schedule.** `.github/workflows/ci.yml:8-10` — New advisory silent until next unrelated push. Duplicate of this entry: invalid, no reward.
+- **K-M-99 Licence/source checks claimed, only advisory audit exists.** `docs/SECURITY-MODEL.md, docs/RELEASE.md, ci.yml:137-154` — Relicensing/non-crates.io source passes all gates while docs claim checked. Duplicate of this entry: invalid, no reward.
+- **K-M-100 Makefile doctor/bench can execute stale binary with relocated target dir.** `Makefile:23-63` — CARGO_TARGET_DIR builds elsewhere, doctor certifies previous binary. Duplicate of this entry: invalid, no reward.
+- **K-M-101 Keyguard sequential loop monopolized ~14h per connection.** `keyguard.rs:157-159,1889-1907` — Trickle frame per 5s deadline x10,000; signer DoS, validator cannot vote. Duplicate of this entry: invalid, no reward.
+- **K-M-102 Weak-pattern seeds accepted for hot/PQ keys, screen not wired.** `keyguard.rs:1167,2317, pq_auth.rs:1474-1485, persist.rs:3679` — [1u8;32] etc accepted if pubkey matches; publicly derivable key, no warning. Duplicate of this entry: invalid, no reward.
+- **K-M-103 Twin forged self-vote permanently freezes it; future-slot cap fill.** `votor_safety_twin.rs:598,754` — Unauthenticated self-claimed vote freezes forever; 8,192 junk slots exhaust state. Duplicate of this entry: invalid, no reward.
+- **K-M-104 Twin per-slot root cap squattable by one validator.** `votor_safety_twin.rs:104,970-982` — 16 roots fill cap before equivocation handling; honest cert never forms. Duplicate of this entry: invalid, no reward.
+- **K-M-105 Certificate agreement treats NotarFallback as notarization; signing stake unbound.** `certificate_race.rs:1485-1535` — 60% union yields slow finality; one rank with total stake decides slot. Duplicate of this entry: invalid, no reward.
+- **K-M-106 Fallback engine blocks canonical safe-to-notar/skip transitions.** `certificate_race.rs:204-268,983-1158` — Two components give opposite instructions; slot stalls instead of recovering. Duplicate of this entry: invalid, no reward.
+- **K-M-107 Equivocation classifier misses round-2 mutually exclusive pairs.** `consensus_model.rs:1510-1529, consensus_runtime.rs:2201-2278` — Finalize+SkipFallback etc never equivocation in detector; no exclusion. Duplicate of this entry: invalid, no reward.
+- **K-M-108 score_fork_choice forged/stale/future vote disenfranchises validator.** `consensus_model.rs:1674-1745` — Two forged entries erase any validator fork-choice weight all slots. Duplicate of this entry: invalid, no reward.
+- **K-M-109 Vote tallies no slot/root/epoch binding: cross-epoch replay.** `consensus_model.rs:721-795,2789, consensus_runtime.rs:1920` — Tally/cert presented for other block/epoch; old votes replay indefinitely. Duplicate of this entry: invalid, no reward.
+- **K-M-110 Leader schedule provenance forgeable; duplicate validators double-counted.** `consensus_model.rs:506-510,3221,3408` — Caller mints ImportedCanonical; duplicate stake inflates leader probability. Duplicate of this entry: invalid, no reward.
+- **K-M-111 Lockout off-by-one between modules; tower no identity; threshold caller-set 1%.** `consensus_model.rs:1094-1100, vote_observe.rs:3390-3589` — Premature fork switch or switch decision with fabricated support. Duplicate of this entry: invalid, no reward.
+- **K-M-112 Proposal-cap squatting by claimed leader.** `consensus_runtime.rs:790-817` — 64 junk roots fill slot cap, honest proposal rejected, fake equivocation evidence. Duplicate of this entry: invalid, no reward.
+- **K-M-113 note_ancestors never links queried slot, hashes ignored.** `shred_ingest.rs:1946-2035` — Fabricated gaps accepted, orphan progress overstated, replay blocked. Duplicate of this entry: invalid, no reward.
+- **K-M-114 Gossip selection cursor shared mutable, empty pulls rotate it.** `gossip_crds.rs:3179,4588-4746` — Cross-peer selection manipulation/starvation within byte budget. Duplicate of this entry: invalid, no reward.
+- **K-M-115 Repair peer score concentrates requests predictably.** `repair_service.rs:2083-2108` — Rendezvous spread dwarfed; top peer wins nearly every key, DoS/withholding target. Duplicate of this entry: invalid, no reward.
+- **K-M-116 Balance-exempt accounts rewritten every epoch.** `bank_accounts.rs:1955-2031,2064-2155` — O(exempt) writes/root churn per epoch, retained history growth. Duplicate of this entry: invalid, no reward.
+- **K-M-117 Repeat blockhash after 300-entry eviction resurrects ordinary and durable-nonce transactions.** `blockhash_nonce.rs:113,390-392,429-431,512-520`, `pipeline.rs:2916-2922,2985` — Duplicate-blockhash check scans only retained window; re-registered hash makes old transactions fresh and rotates durable nonce back to previous value. Duplicate of this entry: invalid, no reward.
+- **K-M-118 Closed ALT resurrects through operator-installed snapshot after purge.** `pipeline.rs:1173-1215,3039-3041`, `alt_program.rs:854-855`, `state.rs:478` — Purged table account leaves nothing for conflict check to invalidate, so stale operator table contents resolve accounts indefinitely. Duplicate of this entry: invalid, no reward.
+- **K-M-119 TPU requeue resurrects expired transactions; drained leases never invalidated.** `tpu_service.rs:1975,1985,2001,2028` — requeue takes no height and never checks last-valid height; no ack invalidates a forwarded lease, same lease requeues up to 16 times. Duplicate of this entry: invalid, no reward.
+- **K-M-120 Live observer carries stale prior-epoch vote-account stake into new epoch.** `vote_observe.rs:5531,5595,6073,6156` — Omitted vote accounts leave prior epoch map installed; finality/fork-choice computed from stale stake with no epoch-match check. Duplicate of this entry: invalid, no reward.
+- **K-M-121 Top-level native dispatch does not bind invoked program account.** `pipeline.rs:2292-2303,3241-3304` — Dispatch by program ID only; no existence/owner/executable check on invoked native program account. Duplicate of this entry: invalid, no reward.
+- **K-M-122 CPI native gate bypasses exact account/authority shape validators.** `sbpf.rs:4845-5005,5082-5141` — validate_native_cpi_instruction adds only limited checks; wrong counts/positions, readonly state, missing authority signers reach native adapter. Duplicate of this entry: invalid, no reward.
+- **K-M-123 SPL Token, ATA, Memo v1 missing from CPI native/core-program inventory.** `sbpf.rs:4678-4697,5420-5482` — Token/ATA/Memo-v1 registrable as ordinary executors bypassing native gate; cannot be routed through native gate either. Duplicate of this entry: invalid, no reward.
+- **K-M-124 RPC bearer-token scan runs before rate-limit refusal.** `rpc_service.rs:102,2086,2165,2617,2726` — Full constant-time scan of up to 1,024 tokens per request before rate check; tiny invalid-token requests burn scan even when bucket exhausted. Duplicate of this entry: invalid, no reward.
+- **K-M-125 WS account subscriptions retain full account state outside queue byte budgets.** `ws_service.rs:706,2755,2785` — Retained last_account_key with full data, no TTL, uncharged: 8,192 subs x 64 KiB = 512 MiB vs 64 MiB nominal budget. Duplicate of this entry: invalid, no reward.
+- **K-M-126 WS publish scans all sessions for auth expiry on every publish.** `ws_service.rs:2619,2640,2695,2796` — Full session scan per publish even with zero authenticated sessions; 10k writes x 16,384 sessions per block. Duplicate of this entry: invalid, no reward.
+- **K-M-127 WS coalescing enqueue linearly scans session queue per notification.** `ws_service.rs:2492,2525` — Queue find per notification; hard-cap slot publish ~537M comparisons. Duplicate of this entry: invalid, no reward.
+- **K-M-128 WS expiry purge quadratic in subscriptions x queue/leases.** `ws_service.rs:1933,2157` — Purge per expired subscription rescans queue and leases; hard-cap sweep ~537M entry scans. Duplicate of this entry: invalid, no reward.
+- **K-M-129 Repair FEC observation scans all wants for a 32-index FEC set.** `repair_service.rs:1771,1914,1943` — Surplus scan filters entire want set per FEC set; max slot 8.4M-67M want-key scans. Duplicate of this entry: invalid, no reward.
+- **K-M-130 Shred ingest rescans all FEC sets on every accepted shred.** `shred_ingest.rs:1331,2964` — Quadratic per slot: 32,768 shreds x ~2,048 set visits for one max slot. Duplicate of this entry: invalid, no reward.
+- **K-M-131 Shred expire_timeouts x record_retry min-scan quadratic.** `shred_ingest.rs:3449,3496` — Full retry-table min scan per expired repair; hard caps ~4.3B comparisons in one call. Duplicate of this entry: invalid, no reward.
+- **K-M-132 Shred plan_repairs peer selection uncharged when all peers capped.** `shred_ingest.rs:1647,3611` — Token charged only on success; saturated peers make every candidate scan all peers free, repeatable per tick. Duplicate of this entry: invalid, no reward.
+- **K-M-133 RPC/WS auth and rate limiting opt-in, unset by default; anonymous gets all scopes.** `rpc_service.rs:2329-2330,2431,2444`, `ws_service.rs:395-413,1372-1374,2005` — Only constructors default auth_policy/rate_limit None and require_authenticated false; send/simulate/subscribe exposed if wired directly; window advancement caller-driven. Duplicate of this entry: invalid, no reward.
+- **K-M-134 Gossip selection sorts whole table per small response, no early exit.** `gossip_crds.rs:254,4550,4588,4610,4694` — Full scan + sort of up to 1,048,576 entries per 1,188-byte pull/push response, iterates past full budget. Duplicate of this entry: invalid, no reward.
+- **K-M-135 TPU peek/drain/expire/evict rescan or resort whole queue.** `tpu_service.rs:1640,1964,1985,2001,2100` — Linear head scan, full sort to drain 1, expire copies whole queue even when nothing expired, eviction linear scan + memmove. Duplicate of this entry: invalid, no reward.
+- **K-M-136 Bank epoch is slot/slots_per_epoch; no warmup epoch schedule.** `bank_accounts.rs:523-524,834,1365,1417,1512,1882`, `validator_runtime.rs:2003` — Canonical warmup offset absent and undisclosed; rent_epoch rejected as future, rent boundaries and manifests wrong, gate epoch allowance off. Duplicate of this entry: invalid, no reward.
+- **K-M-137 Explicit ALT context silently diverges from blockhash-queue slot forever.** `pipeline.rs:724-756` — Installed AltContext always wins, never cross-checked or advanced; stale/future context judges ALT usability at unrelated slot, early close unbounded. Duplicate of this entry: invalid, no reward.
+- **K-M-138 Stake reward re-dating retroactively de-effectivizes earlier rewards, can skip cooldown.** `stake_workflow.rs:181-182,746-747,1292,1322` — Aggregate reward_epoch overwritten per credit; later credit flips earlier rewards ineffective, same-epoch deactivate excludes aggregate from cooldown. Duplicate of this entry: invalid, no reward.
+- **K-M-139 Config/data-dir permission enforcement only in doctor, not run commands.** `shc-cli main.rs:1657,1688,2060,2276`, `docs/VALIDATOR-RUNBOOK.md:252` — World-writable config and missing data_dir pass config check/dry-run/pipeline-local green; only doctor checks, nothing invokes it. Duplicate of this entry: invalid, no reward.
+- **K-M-140 Omitted node/paths/safety config sections silently default.** `validator_runtime.rs:2492-2510,3361-3550` — No required-key tracking; truncated config silently becomes local observer with default data_dir, exit 0. Duplicate of this entry: invalid, no reward.
+- **K-M-141 Doctor permission model passes group-writable/world-readable data_dir, non-root config owner, unchecked parents.** `shc-cli main.rs:1770-1900` — 0775/0755 data_dir passes, config owned by arbitrary third user passes, parent dirs and group membership unchecked. Duplicate of this entry: invalid, no reward.
+- **K-M-142 Systemd unit validator certifies attacker-writable binary/config paths and broad ReadWritePaths.** `validator_runtime.rs:5256-5285,5460-5493` — Any absolute path ending /hypercore and any .toml pass; ReadWritePaths allows config/binary dirs and extra paths. Duplicate of this entry: invalid, no reward.
+- **K-M-143 devnet and block-export exit 0 on incomplete/diverged evidence.** `shc-oracle devnet.rs:138-143`, `shc-cli main.rs:1393-1402,1544-1555` — complete() ignores provenance.incomplete and diverged totals; automation green on diverged evidence. Duplicate of this entry: invalid, no reward.
+- **K-M-144 Release job exposes OIDC and write tokens to dependency build code.** `.github/workflows/release.yml:24-27,66-76` — contents/id-token/attestations write apply during cargo build; proc-macros/build scripts can mint OIDC token and forge provenance. Duplicate of this entry: invalid, no reward.
+- **K-M-145 All workflows reference deleted scripts/ and deploy/; advisory audit never runs, release cannot complete.** `.github/workflows/ci.yml:132-256`, `pin-bump.yml:40-63`, `release.yml:86` — Scheduled pin-bump and manual release also dead; no RustSec audit path runs. Duplicate of this entry: invalid, no reward.
 
-### Acknowledged — Low
+### Low (115)
 
-| ID | Acknowledged finding | Status |
-|---|---|---|
-| A-A-20 | Admission clock and prune-scan edge cases | Acknowledged — known issue, duplicate invalid/no reward |
-| A4-22 | Authorization re-parses the signed message on every transaction | Acknowledged — known issue, duplicate invalid/no reward |
-| E-E-13 | Build identity in --version/doctor is forgeable and unsanitised; version is a placeholder | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-16 | Checked wire builders still copy before rejecting; infallible builders panic | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-52 | Contact-info socket resolution and deshred bounds | Acknowledged — known issue, duplicate invalid/no reward |
-| E3-08 | Copyright identity mismatch (NOTICE/README vs founder) — fixed 2026-12-28, copyright now Hypercore Foundation | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-54 | Deterministic predictable selection/nonces throughout | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-39 | Equivocation evidence caps silently drop records | Acknowledged — known issue, duplicate invalid/no reward |
-| A4-24 | Fee-payer purge loses the nonce increment; state seeding bypasses purge invariant | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-40 | fully_authenticated overstates what was individually authenticated | Acknowledged — known issue, duplicate invalid/no reward |
-| A4-23 | Installed admission controller is silently bypassed by process_batch | Acknowledged — known issue, duplicate invalid/no reward |
-| B-B-20 | JSON-RPC notifications are answered and execute side effects | Acknowledged — known issue, duplicate invalid/no reward |
-| D4-52 | KAT bundle provenance validation permits inflated labels | Acknowledged — known issue, duplicate invalid/no reward |
-| D4-58 | Legacy encode_partial silently truncates lengths | Acknowledged — known issue, duplicate invalid/no reward |
-| C4-17 | Memo covered-shape account helper (duplicate/writable rejection) is not used by pipeline or replay | Acknowledged — known issue, duplicate invalid/no reward |
-| E3-07 | No signed releases / SLSA provenance; duplicate-crate strictness not enforced in CI | Acknowledged — known issue, duplicate invalid/no reward |
-| A4-19 | Pipeline configuration knobs are unvalidated trust boundaries | Acknowledged — known issue, duplicate invalid/no reward |
-| D4-64 | PQ/KAT report types are forgeable; audit status and measurements can drift | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-36 | QUIC close_stream resurrects idle-expired connections; admit never expires first | Acknowledged — known issue, duplicate invalid/no reward |
-| A-A-17 | Raw batch verification silently diverges from single verification above 4 KiB messages | Acknowledged — known issue, duplicate invalid/no reward |
-| B3-35 | Repair config extremes and tick complexity | Acknowledged — known issue, duplicate invalid/no reward |
-| C4-18 | System program self-withdrawal and absent-account semantics are inconsistent | Acknowledged — known issue, duplicate invalid/no reward |
-| E3-19 | systemd units have no TimeoutStartSec bound | Acknowledged — known issue, duplicate invalid/no reward |
-| A4-20 | Thread spawning per stage/wave and per-transaction hash-set allocations | Acknowledged — known issue, duplicate invalid/no reward |
-| B4-41 | TPU forwarding drain is destructive with no failure recovery | Acknowledged — known issue, duplicate invalid/no reward |
+- **K-L-01 Admission clock and prune-scan edge cases.** Duplicate of this entry: invalid, no reward.
+- **K-L-02 Authorization re-parses the signed message on every transaction.** Duplicate of this entry: invalid, no reward.
+- **K-L-03 Build identity in --version/doctor is forgeable and unsanitised; version is a placeholder.** Duplicate of this entry: invalid, no reward.
+- **K-L-04 Checked wire builders still copy before rejecting; infallible builders panic.** Duplicate of this entry: invalid, no reward.
+- **K-L-05 Contact-info socket resolution and deshred bounds.** Duplicate of this entry: invalid, no reward.
+- **K-L-06 Copyright identity mismatch (NOTICE/README vs founder) — fixed 2026-12-28, copyright now Hypercore Foundation.** Duplicate of this entry: invalid, no reward.
+- **K-L-07 Deterministic predictable selection/nonces throughout.** Duplicate of this entry: invalid, no reward.
+- **K-L-08 Equivocation evidence caps silently drop records.** Duplicate of this entry: invalid, no reward.
+- **K-L-09 Fee-payer purge loses the nonce increment; state seeding bypasses purge invariant.** Duplicate of this entry: invalid, no reward.
+- **K-L-10 fully_authenticated overstates what was individually authenticated.** Duplicate of this entry: invalid, no reward.
+- **K-L-11 Installed admission controller is silently bypassed by process_batch.** Duplicate of this entry: invalid, no reward.
+- **K-L-12 JSON-RPC notifications are answered and execute side effects.** Duplicate of this entry: invalid, no reward.
+- **K-L-13 KAT bundle provenance validation permits inflated labels.** Duplicate of this entry: invalid, no reward.
+- **K-L-14 Legacy encode_partial silently truncates lengths.** Duplicate of this entry: invalid, no reward.
+- **K-L-15 Memo covered-shape account helper (duplicate/writable rejection) is not used by pipeline or replay.** Duplicate of this entry: invalid, no reward.
+- **K-L-16 No signed releases / SLSA provenance; duplicate-crate strictness not enforced in CI.** Duplicate of this entry: invalid, no reward.
+- **K-L-17 Pipeline configuration knobs are unvalidated trust boundaries.** Duplicate of this entry: invalid, no reward.
+- **K-L-18 PQ/KAT report types are forgeable; audit status and measurements can drift.** Duplicate of this entry: invalid, no reward.
+- **K-L-19 QUIC close_stream resurrects idle-expired connections; admit never expires first.** Duplicate of this entry: invalid, no reward.
+- **K-L-20 Raw batch verification silently diverges from single verification above 4 KiB messages.** Duplicate of this entry: invalid, no reward.
+- **K-L-21 Repair config extremes and tick complexity.** Duplicate of this entry: invalid, no reward.
+- **K-L-22 System program self-withdrawal and absent-account semantics are inconsistent.** Duplicate of this entry: invalid, no reward.
+- **K-L-23 systemd units have no TimeoutStartSec bound.** Duplicate of this entry: invalid, no reward.
+- **K-L-24 Thread spawning per stage/wave and per-transaction hash-set allocations.** Duplicate of this entry: invalid, no reward.
+- **K-L-25 TPU forwarding drain is destructive with no failure recovery.** Duplicate of this entry: invalid, no reward.
+- **K-L-26 Fork choice halts despite finalized pin; round-2-only support can win.** `consensus_runtime.rs:1320-1400` — Competing threshold root griefs choice to None; un-notarized support decides. Duplicate of this entry: invalid, no reward.
+- **K-L-27 Proof digest unbound/reusable across votes/blocks.** `consensus_runtime.rs:1596-1672` — One non-zero digest makes arbitrary forged set decision-eligible. Duplicate of this entry: invalid, no reward.
+- **K-L-28 Opposite equivocation-quarantine ordering in observation path.** `vote_observe.rs:1407-1505` — Stale/mismatched second half undetected, equivocated stake counted. Duplicate of this entry: invalid, no reward.
+- **K-L-29 Invalid stream/packet attempts refresh activity, defeat squatter preemption.** `tpu_service.rs:3054-3210` — Bogus attempts keep half-open squatter non-idle full handshake timeout. Duplicate of this entry: invalid, no reward.
+- **K-L-30 Ping cache exact SocketAddr, no v4-mapped normalization; rate_limit 0 allowed.** `gossip_ping_pong.rs:414-430,571-683` — Honest dual-stack peers never ping-verified, excluded from active set. Duplicate of this entry: invalid, no reward.
+- **K-L-31 Duplicate-shred assembler future wallclock unexpirable.** `gossip_crds.rs:1850-1968` — Future-dated chunks pin pending table/bytes effectively forever. Duplicate of this entry: invalid, no reward.
+- **K-L-32 usable_endpoint allow_private permits broadcast/0.0.0.0/8.** `canonical_net.rs:1728-1736` — Malicious contact-info steers dials to broadcast/LAN amplification. Duplicate of this entry: invalid, no reward.
+- **K-L-33 CPI bridge rejects System/sysvar callers not other native programs.** `exec.rs:1412-1426` — Seeds could derive/sign under Vote/Stake/loader IDs if frame guest-influenced. Duplicate of this entry: invalid, no reward.
+- **K-L-34 C-ABI write-back stamps merged signer flag, purged owner, duplicate buffers stale.** `sbpf.rs:6627-6720` — Guest-visible is_signer/owner/lamports divergence post-CPI. Duplicate of this entry: invalid, no reward.
+- **K-L-35 System Assign/Allocate absent accounts materializes persistent zero-lamport state.** `system_program.rs:748,780-799` — Cross-tx owner/data persistence divergence vs purge semantics. Duplicate of this entry: invalid, no reward.
+- **K-L-36 sol_get_return_data validates copied bytes not claimed capacity.** `sbpf.rs:3041-3063` — Over-capacity tail outside memory succeeds here, aborts canonically. Duplicate of this entry: invalid, no reward.
+- **K-L-37 sol_get_sysvar offset overflow aborts before graceful codes.** `sbpf.rs:4024-4033` — r0=1/2 cases abort; error ordering divergence. Duplicate of this entry: invalid, no reward.
+- **K-L-38 Memo v2 error precedence reversed.** `memo_program.rs:247-261` — Invalid UTF-8 reported before missing signature, opposite canonical. Duplicate of this entry: invalid, no reward.
+- **K-L-39 CPI gate rejects idempotent ALT create canonical accepts.** `sbpf.rs:4912-4924, alt_program.rs:668-680` — Same instruction commits top-level, rejected via CPI. Duplicate of this entry: invalid, no reward.
+- **K-L-40 Rent per-epoch ceil overcharges vs legacy prorated model.** `bank_accounts.rs:484-503,2079-2106, rent_sysvar.rs:460-485` — Small accounts purged early; two in-tree models disagree. Duplicate of this entry: invalid, no reward.
+- **K-L-41 Snapshot-sync content-mismatch wedges complete=false missing=[].** `snapshot_sync.rs:763-770,945-960,1309-1350` — Sync livelock, progress indistinguishable from stall. Duplicate of this entry: invalid, no reward.
+- **K-L-42 Checkpoint chain accepts journal records grow head unchanged.** `persist.rs:3770-3810` — Impossible pairing attested by chain verification alone. Duplicate of this entry: invalid, no reward.
+- **K-L-43 System nonce path bypasses zero/malformed checks lifetime module enforces.** `system_program.rs:404-896, blockhash_nonce.rs:616-673` — Malformed nonce laundered valid depending instruction position. Duplicate of this entry: invalid, no reward.
+- **K-L-44 Dependabot grouping exclusion misses crypto-adjacent transitives.** `.github/dependabot.yml:25-36` — subtle/zeroize/getrandom/PQ transitives grouped, diffs hide in group PR. Duplicate of this entry: invalid, no reward.
+- **K-L-45 Local make check weaker than CI, omits PQ/differential/smoke.** `Makefile:56, ci.yml:85-135, docs/RELEASE.md:43-50` — Local release gate passes PQ-linked/fixture-failing tree. Duplicate of this entry: invalid, no reward.
+- **K-L-46 PQ-free check three-name grep not allowlist/binary.** `ci.yml:116, docs/VALIDATOR-RUNBOOK.md` — Renamed/forked PQ or transitives pass operator proof. Duplicate of this entry: invalid, no reward.
+- **K-L-47 PQ config clippy/test partial.** `ci.yml:57-60,132-135` — shc-cli pq test/bench code never linted/run, rots green. Duplicate of this entry: invalid, no reward.
+- **K-L-48 .gitignore bench contradiction; key pattern gaps.** `.gitignore:27-56` — Bench evidence vanishes; wallet/seed filenames committable, no secret scan. Duplicate of this entry: invalid, no reward.
+- **K-L-49 Example config/quickstart train unsafe defaults.** `docs/validator.toml.example:24-45, README.md` — Public RPC, floor hardware, sentinel failure invites invented thresholds. Duplicate of this entry: invalid, no reward.
+- **K-L-50 No workspace lint policy for forbid(unsafe).** `Cargo.toml:1-11` — New crate/target without attribute passes while zero-unsafe claimed. Duplicate of this entry: invalid, no reward.
+- **K-L-51 CHANGELOG records deletions that did not happen.** `CHANGELOG.md:40-50` — Release record misstates tree, reviewer cannot trust contents. Duplicate of this entry: invalid, no reward.
+- **K-L-52 CI single-platform, implicit toolchain install.** `ci.yml:26,45-51,139, rust-toolchain.toml` — aarch64/non-Linux never compiled; runner change breaks uncontrolled. Duplicate of this entry: invalid, no reward.
+- **K-L-53 GroupShared socket dir may be group-writable: socket replacement.** `keyguard.rs:925,1780` — Group member unlinks/binds fake signer; availability/request disclosure. Duplicate of this entry: invalid, no reward.
+- **K-L-54 rotate_inner returns old signer bypassing guard.** `key_isolation.rs:1198` — Retained inner signs outside audit/rate/nonce tracking. Duplicate of this entry: invalid, no reward.
+- **K-L-55 Expired PQ replay records block re-authorization indefinitely.** `pq_auth.rs:2016,2045` — Legitimate re-auth refused Replay, prune unreachable. Duplicate of this entry: invalid, no reward.
+- **K-L-56 Parsed seed not wiped on keypair recheck failure.** `keyguard.rs:2263-2271` — Hot-key residue in dead stack frame on triggerable error path. Duplicate of this entry: invalid, no reward.
+- **K-L-57 Activated PQ authorization accepts MemoryOnlyTest/research keys.** `pq_hardening.rs:1876-1903,3336-3476` — Deterministic test key satisfies activated path if trial carries value. Duplicate of this entry: invalid, no reward.
+- **K-L-58 Falcon pubkey unbound to signing key; envelopes not self-verified; raw secret Vec.** `pq_auth.rs:1509-1803,1682` — Invalid envelopes build silently; secret without zeroizing wrapper. Duplicate of this entry: invalid, no reward.
+- **K-L-59 ML-DSA deterministic signing variant.** `pq_auth.rs:1646,1654` — Fault/side-channel exposure vs hedged FIPS 204 default. Duplicate of this entry: invalid, no reward.
+- **K-L-60 Edwards MSM charged canonical CU, implemented naive per point.** `sbpf.rs:509,681-684,2851-2900` — CPU per CU materially above canonical; DoS undercharge. Duplicate of this entry: invalid, no reward.
+- **K-L-61 FEC one-corrupt recovery 33 full decodes rebuilding matrix.** `canonical_net.rs:1207-1377` — ~277M GF mults one set, no early bail; library surface. Duplicate of this entry: invalid, no reward.
+- **K-L-62 FrameDecoder split_off copies remaining buffer per frame.** `net_runtime.rs:190,960-961,1951` — Quadratic memcpy amplification on pipelined small frames. Duplicate of this entry: invalid, no reward.
+- **K-L-63 Program-cache verify repeats extract/hash/clone per duplicate entry, unbounded.** `program_cache.rs:123,232, sbpf_pipeline.rs:445` — N duplicates N x scan/clone/hash offline DoS. Duplicate of this entry: invalid, no reward.
+- **K-L-64 Snapshot receiver preallocates ~80MB from tiny manifest.** `snapshot_sync.rs:103,303,363,638,715,790` — Geometry amplification before auth/chunk; missing() scans/allocates per call. Duplicate of this entry: invalid, no reward.
+- **K-L-65 Snapshot assemble reallocates/rehashes/clones/rebuilds Merkle every call.** `snapshot_sync.rs:509-565,985-1013` — Repeated full cost, peak stored+assembled+clone+levels. Duplicate of this entry: invalid, no reward.
+- **K-L-66 Replay ledger decode preallocates 100k entries from tiny input.** `replay_contribution_ledger.rs:150,265,850-865,1418-1424` — ~21MB transient per crafted decode, allocator churn. Duplicate of this entry: invalid, no reward.
+- **K-L-67 Observer high-water/exclusion unbounded, cloned every ingest.** `vote_observe.rs:4692-5820` — Cross-epoch growth forever; per-ingest CPU grows with history. Duplicate of this entry: invalid, no reward.
+- **K-L-68 Program-cache summary sums overflow-panic crafted counts.** `program_cache.rs:163-166,245-305, Cargo.toml:16` — Two MAX entries panic release too. Duplicate of this entry: invalid, no reward.
+- **K-L-69 Torn-journal backups count cap only, no byte/retention cap, doc opposite.** `persist.rs:1477-1554` — Repeated recovery fills disk with forensic tails. Duplicate of this entry: invalid, no reward.
+- **K-L-70 Compaction peak disk several x live set, no free-space precheck.** `persist_compact.rs:2729-2968, persist.rs:221,226` — ~7GiB peak compacting 2GiB; fills disk mid-operation. Duplicate of this entry: invalid, no reward.
+- **K-L-71 Runbook install not fail-fast, installs before preflight, overwrites config.** `docs/VALIDATOR-RUNBOOK.md:218-293` — Failed build installs stale binary; upgrade resets tuned config. Duplicate of this entry: invalid, no reward.
+- **K-L-72 block-replay exits 0 with zero covered transactions.** `shc-cli main.rs:1431-1437` — Automation green replay proof comparing nothing. Duplicate of this entry: invalid, no reward.
+- **K-L-73 RPC cluster check bypassable percent-encoding/affixed tokens.** `validator_runtime.rs:3130-3145,3300-3327` — Mainnet-naming URL passes devnet config at decoding providers. Duplicate of this entry: invalid, no reward.
+- **K-L-74 Bidi/zero-width spoofing raw in JSON renderers.** `main.rs:256-270,1562-1576, operator_status.rs:1334-1379, rpc_service.rs:489-510` — Log/dashboard spoofing via machine channel. Duplicate of this entry: invalid, no reward.
+- **K-L-75 Operator CLI green signals sample/declared not live/measured.** `main.rs:1333-1344,1705-1952, operator_status.rs:1461-1500` — Dashboards green on nonexistent/unprobed node; doctor JSON unactionable. Duplicate of this entry: invalid, no reward.
+- **K-L-76 Canonical PDA-search CU helper charges 256 attempts on exhaustion; canonical is 255.** `compute_budget.rs:1386-1395` — Exhausted search priced 384,000 CU vs canonical 382,500; `Some(0)` also priced though bump 0 never tried; disagrees with `sbpf.rs:2917-2947`. Duplicate of this entry: invalid, no reward.
+- **K-L-77 parse_any_crds_value exact parser has no datagram cap.** `gossip_crds.rs:1336-1337,1710,1760` vs `canonical_net.rs:2298-2301` — Oversized EpochSlots values parse fully with proportional allocation; sibling parser caps at 1,232 bytes, this one does not. Duplicate of this entry: invalid, no reward.
+- **K-L-78 Corpus divergence-log parser panics on declared-count overflow.** `shc-oracle differential.rs:2542,2548` — `entries=18446744073709551615` overflows `declared + 2` / `split_at` instead of clean error. Duplicate of this entry: invalid, no reward.
+- **K-L-79 ALT empty extend at exactly 256 addresses in later slot fails Overflow.** `alt_program.rs:773` — u8 conversion of full table length rejects legal no-op extend in new slot. Duplicate of this entry: invalid, no reward.
+- **K-L-80 Gossip prune replay cache not bound to transport peer.** `gossip_crds.rs:2527,2563` — Cache compares claimed signer, not transport peer; replay from another peer returns Applied without verification-quota charge. Duplicate of this entry: invalid, no reward.
+- **K-L-81 Shred-ingest repair nonce reissued after responded-nonce eviction.** `shred_ingest.rs:3336,3378,3666` — Evicted responded nonce can collide and be reissued for a different key; old response matches new request on peer+nonce. Duplicate of this entry: invalid, no reward.
+- **K-L-82 WS publish_slot commits monotonic marker before delivery; dropped slots never republish.** `ws_service.rs:2640,2677` — Marker set before fan-out, unlike account/signature paths that leave markers unmarked on drop. Duplicate of this entry: invalid, no reward.
+- **K-L-83 WS coalescing replaces payload in place, breaking seq/order monotonicity.** `ws_service.rs:2513,2539` — Newer payload keeps old queue position and seq; delivered order and seq order diverge. Duplicate of this entry: invalid, no reward.
+- **K-L-84 UTF-8 boundary panic in captured-at validation.** `shc-oracle agave_diff.rs:346,644,951` — Slicing seconds field without char-boundary check panics on multibyte input instead of returning false. Duplicate of this entry: invalid, no reward.
+- **K-L-85 UTF-8 boundary panic in program-cache hex parser.** `shc-oracle program_cache.rs:224,247` — Length-only check then byte slicing panics on 64-byte multibyte string instead of returning None. Duplicate of this entry: invalid, no reward.
+- **K-L-86 CLI atomic write swallows directory-sync failure and preserves unsafe modes.** `shc-cli main.rs:366,420` — Dir-sync errors ignored, existing mode preserved verbatim (0000 stays unreadable, 0777 stays world-writable), no post-rename identity check; weaker than persist.rs equivalent. Duplicate of this entry: invalid, no reward.
+- **K-L-87 Devnet export leaves mixed evidence set on partial write failure.** `shc-cli main.rs:1494-1534` — Bundles written sequentially, report last; mid-set failure pairs new fixture with stale report, --force overwrites unconfirmed, dirs/files umask-default modes. Duplicate of this entry: invalid, no reward.
+- **K-L-88 Keyguard accept loop dies permanently on transient accept error.** `keyguard.rs:1925,1935` — Any accept error (ECONNABORTED/EMFILE) ends serving forever with no error return; set_write_timeout result ignored. Duplicate of this entry: invalid, no reward.
+- **K-L-89 Compaction cleanup ignores all removal/sync errors.** `persist_compact.rs:2614-2621` — remove_generation reports success though staging generations may persist; disk leak under pid-suffixed names. Duplicate of this entry: invalid, no reward.
+- **K-L-90 State demo destroys prior proof before replacement is durable; demo state has no demo marker.** `shc-cli main.rs:1078,1093-1104,1101-1170`, `persist.rs:191,812-818` — Overwrites snapshots then deletes journal before appending; failure leaves mixed unverifiable set. Demo writes real-format state funded by public known key with no demo flag in format. Duplicate of this entry: invalid, no reward.
+- **K-L-91 CPI caller-frame rejection omits Token, ATA, Memo v1.** `exec.rs:1410-1425` — Caller frames claiming Token/ATA/Memo-v1 IDs accepted; signer seeds derive PDAs under those program IDs. Duplicate of this entry: invalid, no reward.
+- **K-L-92 Repair blockstore sync scans all wants and full slot extent per call.** `repair_service.rs:4305,4446` — Per-shred sync frequency gives ~1.34B iterations in max slot. Duplicate of this entry: invalid, no reward.
+- **K-L-93 Shred slot-room eviction full-table retain scans per evicted slot.** `shred_ingest.rs:1813` — Each eviction retains outstanding+retries and recounts; 256 wanted slots ~33M scans at hard caps. Duplicate of this entry: invalid, no reward.
+- **K-L-94 FragmentArchive serve_repair scans whole slot for highest_held.** `net_runtime.rs:3645,3655` — One-index request against 1M-fragment slot scans 1M entries for response capped at 1,024. Duplicate of this entry: invalid, no reward.
+- **K-L-95 Reassembler recomputes missing set from scratch on every fragment insert.** `net_runtime.rs:3141,3309` — 1,024 one-byte fragments force ~1M lookups to reassemble 1 KiB. Duplicate of this entry: invalid, no reward.
+- **K-L-96 UDP ingest source-table sweep bypasses throttle and rate buckets.** `udp_ingest.rs:763-769` — Full table + new source forces full retain per datagram before buckets charged. Duplicate of this entry: invalid, no reward.
+- **K-L-97 Diff-compression decode expands tiny input to tens of MiB before hash verification.** `diff_compression.rs:63,67,379,497,532` — Count/RLE expansion past 64 MiB peak before final hash failure; library/test-only today. Duplicate of this entry: invalid, no reward.
+- **K-L-98 Admission per-source share still allows one source 90% of queue by default.** `admission_control.rs:326,332,966,991` — Per-source cap 9,000/10,000 entries and ~93.75% bytes; fairness reserve only 10%. Duplicate of this entry: invalid, no reward.
+- **K-L-99 Tower observation truncation can report all_lockouts_expired with unexamined lockouts.** `vote_observe.rs:1041-1135` — Only first 4,096 lockouts processed; truncation itself does not block all-expired verdict. Duplicate of this entry: invalid, no reward.
+- **K-L-100 Blockhash queue accepts block_height greater than slot, pinning seen-ID expiry.** `blockhash_nonce.rs:320-380` — Future heights accepted; last_valid sits far ahead, seen IDs never prune, admission fails closed. Duplicate of this entry: invalid, no reward.
+- **K-L-101 u64::MAX sentinel collisions in stake and ALT state machines.** `stake_workflow.rs:59,653-698`, `alt_program.rs:210,571,812` — Delegating/deactivating at sentinel epoch/slot silently wrong transitions instead of error. Duplicate of this entry: invalid, no reward.
+- **K-L-102 Systemd known-but-unvalidated directives pass green.** `validator_runtime.rs:5111-5190` — UMask=0000, WorkingDirectory=/tmp, PrivateUsers=false, StateDirectoryMode=0777, arbitrary Wants/Requires pass contract. Duplicate of this entry: invalid, no reward.
+- **K-L-103 Live-network commands default to or silently are mainnet.** `shc-cli main.rs:89-110,1361-1363`, `shc-oracle census.rs:65-66` — block-export defaults mainnet-beta, census --live mainnet-only, help states neither, no warning. Duplicate of this entry: invalid, no reward.
+- **K-L-104 Undocumented HYPERCORE_ALLOW_ENV_PROXY silently reroutes RPC traffic.** `shc-oracle block_export.rs:1759`, `census.rs:1525`, `devnet_accounts.rs:2955` — Ambient env honoured for every curl RPC call, no warning, absent from help/docs. Duplicate of this entry: invalid, no reward.
+- **K-L-105 Secret ban is key-name only; API key in rpc_url path and secrets in comments pass.** `validator_runtime.rs:2927-2970,3418-3452` — Provider key in URL path stored plaintext in group-readable config despite guidance promising parse refusal. Duplicate of this entry: invalid, no reward.
+- **K-L-106 Devnet config with loopback RPC green; main_net/main-net spellings bypass cluster-token check.** `validator_runtime.rs:3130-3200,3300-3327` — Loopback accepted for devnet in validate(); tokenisation evades mainnet mismatch check. Duplicate of this entry: invalid, no reward.
+- **K-L-107 Threshold bounds admit meaningless values reaching green/healthy.** `validator_runtime.rs:2828-2883` — min rates 1, slot lag 1,000,000, sample age 1h, shutdown 1ms all pass; vacuous thresholds report healthy. Duplicate of this entry: invalid, no reward.
+- **K-L-108 data_dir denylist allows credential-adjacent and shared locations.** `validator_runtime.rs:2885-2922` — Solana CLI keypair dir, /home, /var, tmpfs, case-variant aliases pass; doctor probes whatever data_dir names. Duplicate of this entry: invalid, no reward.
+- **K-L-109 Bare hypercore doctor exits 0 checking nothing operator-relevant.** `shc-cli main.rs:82-105,519-557` — Name collides with validator doctor; permanent green healthcheck signal. Duplicate of this entry: invalid, no reward.
+- **K-L-110 Runbook install never checks systemd drop-ins/overrides or group membership; verify after start.** `docs/VALIDATOR-RUNBOOK.md:218-293` — Pre-existing drop-in can override ExecStart/User and flow executes it; systemd-analyze verify prose after start block. Duplicate of this entry: invalid, no reward.
+- **K-L-111 Keypair file in sticky world-writable dir passes; seed loader accepts unbound expected key.** `identity_workflow.rs:486-492`, `keyguard.rs:2246-2271` — /tmp key at 0600 blessed; expected_public_key None loads any keypair with no identity binding. Duplicate of this entry: invalid, no reward.
+- **K-L-112 pin-bump checkout persists write token, unlike every other workflow.** `.github/workflows/pin-bump.yml:17-19,31-32,48` — No persist-credentials false; write token in .git/config while cloning external repo. Duplicate of this entry: invalid, no reward.
+- **K-L-113 Dependabot grouping exclusion misses most crypto-adjacent crates.** `.github/dependabot.yml:25-36` — fn-dsa subcrates, subtle, zeroize, getrandom, fiat-crypto, pkcs8 and others can hide in grouped patch PRs. Duplicate of this entry: invalid, no reward.
+- **K-L-114 Test signer and volatile double-sign store public, non-cfg(test), production-wirable.** `key_isolation.rs:606-633`, `keyguard.rs:854-877`, `lib.rs` — InProcessTestSigner/InMemoryStateStore labelled insecure but not gated; constructors accept them generically. Duplicate of this entry: invalid, no reward.
+- **K-L-115 gitignore misses actual devnet key filenames outside .keys-devnet/.** `.gitignore:31-41,71` — stake.json/vote.json unignored outside the directory; copied elsewhere committable. Duplicate of this entry: invalid, no reward.
 
----
+### Info (16)
 
----
-
-## Appendix B — 50-engineer deep audit, 2026-12-29
-
-Ten squads of five roles audited consensus, networking, execution, state, crypto, admission, RPC/CLI, small-operator, supply-chain, and DoS/docs surfaces against the code and deduplicated against KI-001–KI-024 and Appendix A. Every entry below is **already known and acknowledged**: a report duplicating it is invalid and earns no reward, with deposit handling per [SECURITY.md](SECURITY.md). Severity is the acknowledged potential if the component is wired as-is; several components are model/library code with no production caller yet, which does not make restating them a new finding. Proving impact materially beyond an entry remains a new finding under the rule at the top of this page.
-
-### Acknowledged 2026-12-29 — Critical (8)
-- **B2-C-01 Model-finality pin revocable; conflicting root promoted via forged equivocation vote.** `consensus_runtime.rs:893,1147-1180` — Unauthenticated conflicting vote excludes pivotal validator, pin tally drops, pin removed and competing root promoted; finality non-monotonic. Duplicate of this entry: invalid, no reward.
-- **B2-C-02 Two Keyguard instances double-sign (no inter-process exclusion).** `keyguard.rs:896,1016,1033,1893` — No flock/single-instance check; two servers with same seeds/state both pass double-sign check, sign conflicting hashes, last writer erases evidence. Duplicate of this entry: invalid, no reward.
-- **B2-C-03 Keyguard has no trusted current slot; signer lockable at slot 2^32.** `keyguard.rs:1332,1385,1431` — First request may name ceiling slot, or ~9,938 requests walk slot forward; rollback refused forever, future votes pre-signed. Duplicate of this entry: invalid, no reward.
-- **B2-C-04 Votor twin can cast mutually exclusive round-2 votes.** `votor_safety_twin.rs:1408-1500,956` — NotarizeFallback and SkipFallback both cast same slot; >3 notar-fallback intents emitted before cap; self-equivocation if wired. Duplicate of this entry: invalid, no reward.
-- **B2-C-05 ALT SlotHashes from 300-entry blockhash queue closes tables ~212 slots early.** `pipeline.rs:743-756, blockhash_nonce.rs:113, alt_program.rs:127` — Canonical 512-slot set synthesized from 300 queue; deactivated tables resolvable/closable early, lamports withdrawable before cooldown. Duplicate of this entry: invalid, no reward.
-- **B2-C-06 Compaction/recovery install overwrites journal append after fingerprint check.** `persist_compact.rs:2742,2955-2976,3109` — Append landing after final fingerprint is overwritten by staged journal; synced acknowledged batch silently lost. Duplicate of this entry: invalid, no reward.
-- **B2-C-07 Small-operator verified-identity types cannot bind bond/operator/work key.** `small_operator_identity.rs:192-264, small_operator.rs:118-183` — Registration has no work pubkey, evaluated identity drops bond_id; attacker key substitution passes composition guard. Duplicate of this entry: invalid, no reward.
-- **B2-C-08 Turbine QUIC reassembler bricks after 4,096 shreds; forged first copy poisons identity.** `canonical_net.rs:2684,3412-3435,3499-3512` — Completed set never pruned, no leader/Merkle check; genuine shred suppressed forever, ingress stalls within one large slot. Duplicate of this entry: invalid, no reward.
-
-### Acknowledged 2026-12-29 — High (40)
-- **B2-H-01 Equivocation quarantine does not carry across bound-credit epochs; id rotation bypasses replay quarantine.** `small_operator_work_proof.rs:1367-1415,2973-3015, replay_contribution_ledger.rs:365-425` — Fresh ledger per epoch, quarantine keyed only by operator_id; equivocator earns again. Duplicate of this entry: invalid, no reward.
-- **B2-H-02 Bound verifier never recomputes challenged/assigned set.** `small_operator.rs:207-265, small_operator_work_proof.rs:683-724` — Caller-supplied challenged set trusted; biased assigner gives allies easy chunks within quota. Duplicate of this entry: invalid, no reward.
-- **B2-H-03 GuardedSigner bound signing lacks equivocation/slot-monotonicity protection.** `key_isolation.rs:1020,1438-1505` — No last slot/digest remembered; conflicting digests same slot or rollback sign with valid signatures. Duplicate of this entry: invalid, no reward.
-- **B2-H-04 WS base58 notifications quadratic and re-encoded per target.** `ws_service.rs:182,827,897,1073-1095,2500,2695` — Naive O(n^2) base58, encoded to measure length and per fan-out target; 64KiB account stalls service. Duplicate of this entry: invalid, no reward.
-- **B2-H-05 Oracle JSON parsers cap bytes/depth not node count; duplicate-key check quadratic.** `shc-oracle block_export.rs:102,506-514,752-781, census.rs:74,280,522` — 64MiB expands to >1GB tree / O(n^2) key checks from hostile RPC/file. Duplicate of this entry: invalid, no reward.
-- **B2-H-06 Consensus equivocation detection rescans all votes per equivocator.** `consensus_runtime.rs:818,954-1053` — Within caps ~10^11 entry visits; quadratic tally recompute amplification. Duplicate of this entry: invalid, no reward.
-- **B2-H-07 sBPF version 0-3 accepted but semantics always V3.** `sbpf.rs:1165-1167,1819,1937-1955` — call/callx/JMP32 version rules ignored; V0-V2 programs mis-execute, crafted encodings over-accepted. Duplicate of this entry: invalid, no reward.
-- **B2-H-08 ALU32 add/sub/mul zero-extend instead of sign-extend.** `sbpf.rs:7766-7794` — add32/sub32/mul32 results diverge from canonical upper half; later compares/stores diverge. Duplicate of this entry: invalid, no reward.
-- **B2-H-09 PDA syscalls abort on derivation failure instead of r0=1.** `sbpf.rs:3918` — On-curve/exhausted bump aborts VM; programs handling failure branch fail here, commit on chain. Duplicate of this entry: invalid, no reward.
-- **B2-H-10 CPI data-write bypasses realloc growth limit and rent.** `sbpf.rs:5082-5119, exec.rs:1746-1813` — Owned account grows 0 to 10MiB in one dispatch, can land with 1 lamport; bridge netting/exemption incomplete. Duplicate of this entry: invalid, no reward.
-- **B2-H-11 Rent epoch non-monotonic: rent evasion or fabricated arrears.** `bank_accounts.rs:170-177,1738-1815,2079-2085` — Rewrite with current rent_epoch defers rent forever; past epoch charges arrears/purge. Duplicate of this entry: invalid, no reward.
-- **B2-H-12 Rent distributable deducted but never credited or preserved.** `bank_accounts.rs:1519,2105-2158,2285-2295` — Supply shrinks by burn+distributable; owed rent record deleted on rooting. Duplicate of this entry: invalid, no reward.
-- **B2-H-13 Live state unbounded but snapshot caps 1M accounts: unpersistable state.** `state.rs:458-512, pipeline.rs:3325-3335, persist.rs:198,1062-1085` — Dust accounts grow past cap; node executes but can never save/restart. Duplicate of this entry: invalid, no reward.
-- **B2-H-14 Bank retained history unbounded across forks.** `bank_accounts.rs:510-545,1493-1504,1780-1795` — Per-bank limits only; 1,024 forks retain divergent versions, memory multiple of configured bound. Duplicate of this entry: invalid, no reward.
-- **B2-H-15 Bootstrap snapshot bound 256GiB/stage, 1TiB/chain vs 1GiB sync/persist caps.** `snapshot_bootstrap.rs:145-147,786, snapshot_sync.rs:109, persist.rs:221` — Oversized manifest commits bandwidth/disk to snapshot that can never load. Duplicate of this entry: invalid, no reward.
-- **B2-H-16 Snapshot-sync allocation amplification and triple-copy assembly.** `snapshot_sync.rs:706-723,985-1012` — Manifest geometry allocates tens of MB pre-chunk; assembly peak >3x total_len, >3GiB at cap. Duplicate of this entry: invalid, no reward.
-- **B2-H-17 Duplicate journal retry does not bind next_seq_after; can brick replay.** `persist.rs:2108-2180, persist_compact.rs:991-1002` — Retry with different claimed seq accepted, later append hash-chained then replay refuses permanently. Duplicate of this entry: invalid, no reward.
-- **B2-H-18 Recovery progress floor caps pruned count at per-file cap: stale rollback.** `persist_compact.rs:1595-1600,2695-2710,3131-3243` — Lifetime pruned >1M capped, stale generation passes not-stale check and installs over newer history. Duplicate of this entry: invalid, no reward.
-- **B2-H-19 Save paths materialize full encoding before size check, decode generations under lock.** `persist.rs:812-842,1062-1140,3174-3208` — Several GiB peak at cap; lock-held decodes stall appenders. Duplicate of this entry: invalid, no reward.
-- **B2-H-20 Compaction hard-codes classic rent/no blockhash queue.** `persist_compact.rs:1561-1661, persist.rs:2354-2460` — Restart-configured journals cannot compact; grow to caps, appends refuse. Duplicate of this entry: invalid, no reward.
-- **B2-H-21 ShredVersionGate Exact(0) silently disables gate.** `gossip_crds.rs:318-334` — Exact(0) admits all shred versions at admission/selection; wrong-cluster peers admitted. Duplicate of this entry: invalid, no reward.
-- **B2-H-22 Per-IP QUIC caps key exact IpAddr: v4-mapped and IPv6 /64 evasion.** `tpu_service.rs:2702,2790, canonical_net.rs:4632,4672` — Address rotation doubles/freshens caps and churn; connection-table Sybil fill. Duplicate of this entry: invalid, no reward.
-- **B2-H-23 Stake per-connection not per-peer: sibling keeps staked reserve after downgrade.** `tpu_service.rs:2862,2968-3025` — Downgraded peer spends reserve via sibling; shared bucket last-writer-wins. Duplicate of this entry: invalid, no reward.
-- **B2-H-24 Expired connections not swept before cap checks.** `tpu_service.rs:2790-2967, canonical_net.rs:4672-4700` — Expired authenticated connections lock out honest newcomers, burn churn token. Duplicate of this entry: invalid, no reward.
-- **B2-H-25 TPU buffered-bytes cap global-only: trickling partial streams pin pool.** `canonical_net.rs:4538-4550,4749-4880` — One IP pins ~63% of 8MiB pool, chunk refresh defeats TTL; slowloris starves ingress. Duplicate of this entry: invalid, no reward.
-- **B2-H-26 RPC snapshot no freshness: getHealth/getSlot ok forever on stale state.** `rpc_service.rs:1428-1445,2335-2342,3043-3075` — No timestamp/age; stalled updater serves old slot labelled healthy. Duplicate of this entry: invalid, no reward.
-- **B2-H-27 getLatestBlockhash returns processed blockhash under finalized context.** `rpc_service.rs:1497-1530,3100-3124` — Finalized context paired with processed/fork blockhash; client expiry math wrong. Duplicate of this entry: invalid, no reward.
-- **B2-H-28 Notification fan-out silently truncates, no dropped counter.** `rpc_service.rs:119,1798-1825,3829-3931` — Newest subscribers starved, terminal notifications lost, monitoring blind. Duplicate of this entry: invalid, no reward.
-- **B2-H-29 slot_notifications bypass snapshot/monotonicity/commitment ceilings.** `rpc_service.rs:3746-3788` — Inflated caller root delivers finalized notifications beyond actual finalized slot. Duplicate of this entry: invalid, no reward.
-- **B2-H-30 state demo --force is no-op: files overwritten/deleted without it.** `shc-cli main.rs:1034-1167` — Pointing at dir with demo-named files destroys contents despite help implying force gate. Duplicate of this entry: invalid, no reward.
-- **B2-H-31 Config/data-dir symlink checks final-component-only, canonical target unvalidated.** `main.rs:1578-1848, validator_runtime.rs:2885-2906` — Symlinked parent to forbidden dir passes doctor; config substitution TOCTOU. Duplicate of this entry: invalid, no reward.
-- **B2-H-32 Derived Debug on ValidatorNodeConfig leaks rpc_url API key.** `validator_runtime.rs:2463-2481,2963-2967,3330-3338` — {:?} logging emits unredacted provider URL defeating redaction. Duplicate of this entry: invalid, no reward.
-- **B2-H-33 WS sessions closed silently on label eviction/auth expiry.** `ws_service.rs:1553-1562,2619-2638` — Transport/model diverge, half-open sockets, clients cut without close frames. Duplicate of this entry: invalid, no reward.
-- **B2-H-34 Auth lockout keyed by claimed label: victim-principal DoS.** `ws_service.rs:1510-1692` — 5 failed auths under victim label lock legitimate principal, repeatable. Duplicate of this entry: invalid, no reward.
-- **B2-H-35 Readiness Healthy on frozen evidence; rates lifetime-cumulative.** `validator_runtime.rs:1940-1955,3842-4035` — Frozen tip + resource samples stays Healthy while ingest/replay dead. Duplicate of this entry: invalid, no reward.
-- **B2-H-36 OperatorStatus health Healthy for zero roots/invalid snapshots, no freshness.** `operator_status.rs:646-785` — Placeholder snapshot renders healthy/valid; monitors green on invalid state. Duplicate of this entry: invalid, no reward.
-- **B2-H-37 Intra-batch duplicate set poisons resubmission after non-landing attempt.** `pipeline.rs:1407-1511` — Non-consumed id later in batch classified duplicate, valid tx silently dropped. Duplicate of this entry: invalid, no reward.
-- **B2-H-38 Loaded-accounts size ignores 64B/account + 8248B/ALT canonical terms.** `pipeline.rs:3119-3638, compute_budget.rs:1184-1186` — Undercount passes load locally, canonical rejects; block cost understated. Duplicate of this entry: invalid, no reward.
-- **B2-H-39 Default CU classifies ALT/Stake/Vote at 200k: priority fee inflated ~34x.** `pipeline.rs:2332-2428, compute_budget.rs:663-702` — Native builtins charged sBPF default when price set without limit. Duplicate of this entry: invalid, no reward.
-- **B2-H-40 Admission CU estimate 3,000 for instructions executed under 200k bound.** `pipeline.rs:1923-1937,2837-2857` — Admission admits ~66x bound-program work than priced. Duplicate of this entry: invalid, no reward.
-
-### Acknowledged 2026-12-29 — Medium (37)
-- **B2-M-01 process_batch_admitted one source/timestamp; queue/reserve/starvation dead.** `pipeline.rs:918-1005` — Aggregator charges all users one bucket; fairness properties fail at seam. Duplicate of this entry: invalid, no reward.
-- **B2-M-02 Every batch scans/parses every ALT-owned account.** `pipeline.rs:1173-1215` — O(state) per batch even legacy; funded tables permanently raise batch cost. Duplicate of this entry: invalid, no reward.
-- **B2-M-03 Batch compute budget ignores scheduler/block cost terms.** `pipeline.rs:2802-2805, compute_budget.rs:1852` — Signatures/locks/data/precompiles free; local block exceeds canonical packing. Duplicate of this entry: invalid, no reward.
-- **B2-M-04 TPU/RPC ingress rejects all v1 transactions pipeline accepts.** `tpu_service.rs:102,247-286, rpc_service.rs:82, wire_v1.rs:64` — Majority format cannot enter via ingress queues. Duplicate of this entry: invalid, no reward.
-- **B2-M-05 Two credit paths omit per-identity work burn; digests reusable across epochs.** `small_operator_work_proof.rs:2196-2285, replay_contribution_ledger.rs:211-1005` — Split identities cheaper than model; burn proof replayed epoch to epoch. Duplicate of this entry: invalid, no reward.
-- **B2-M-06 max_total_weight first-come exclusion / whole-epoch liveness lever.** `small_operator_identity.rs:538-575, replay_contribution_ledger.rs:467-473` — Whale fills cap zeroing honest, or settlement rejects entire epoch. Duplicate of this entry: invalid, no reward.
-- **B2-M-07 Signed equivocation evidence escapes if invalid-shaped or wrong epoch.** `small_operator_work_proof.rs:1030-1115, replay_contribution_ledger.rs:494-570` — Conflicting signed claims never signature-checked/recorded in those shapes. Duplicate of this entry: invalid, no reward.
-- **B2-M-08 Duplicate signature verification and per-batch public-value enumeration amplification.** `small_operator_work_proof.rs:1025-1075,2540-3210` — No dedupe before Ed25519; up to ~6M hash derivations per tiny batch. Duplicate of this entry: invalid, no reward.
-- **B2-M-09 Replication/quota ranks seedless and grindable.** `contribution.rs:811-845, replay_contribution_ledger.rs:1065-1085` — Offline grinding wins replication/quota slots before registration closes. Duplicate of this entry: invalid, no reward.
-- **B2-M-10 Relayed/archived counts no rate bound; coverage does not scale score.** `contribution.rs:520-670` — 1s/1-permille receipt claims cap relay/archive score, dilutes honest. Duplicate of this entry: invalid, no reward.
-- **B2-M-11 QuotaCarry not integrated: small operators floored to zero forever.** `small_operator_identity.rs:626-1380` — Bonded small operator quota zero every epoch, never earns. Duplicate of this entry: invalid, no reward.
-- **B2-M-12 Credited pairs bare tuples, allocation stateless: invented/double allocation.** `small_operator_identity.rs:1356-1380, small_operator.rs:567-615` — Invented/cross-epoch/already-allocated pairs get fresh allocation. Duplicate of this entry: invalid, no reward.
-- **B2-M-13 bound_work_key operator-specific defeats replication duplicate detection.** `contribution.rs:825-845,1687-1697, small_operator_work_proof.rs:362-380` — Same chunk copies by many identities each earn raw score. Duplicate of this entry: invalid, no reward.
-- **B2-M-14 Commit/disclosure/response windows no maximum duration.** `small_operator_work_proof.rs:335-348,1004-1765` — Long windows prove knowledge by distant deadline, not timely execution. Duplicate of this entry: invalid, no reward.
-- **B2-M-15 Salt/expected-response reuse across epochs untracked.** `small_operator_work_proof.rs:2400-3015` — Known old response freshly committed next epoch; copier earns without executing. Duplicate of this entry: invalid, no reward.
-- **B2-M-16 CODEOWNERS bare org handle invalid, review routing void.** `.github/CODEOWNERS:5-20` — @Solana-HyperCore not user/team; no reviewer requested for security paths. Duplicate of this entry: invalid, no reward.
-- **B2-M-17 Release docs describe nonexistent workflow and contradictory SBOM.** `docs/RELEASE.md:43-131, CHANGELOG.md:5-13` — Operator cannot dispatch, verification downloads nonexistent SBOM; fake/genuine indistinguishable. Duplicate of this entry: invalid, no reward.
-- **B2-M-18 CI installs unpinned cargo-audit, audits unpinned advisory DB.** `.github/workflows/ci.yml:150-154` — Floating tool runs unreviewed in CI, results non-reproducible. Duplicate of this entry: invalid, no reward.
-- **B2-M-19 Dependency audit only push/PR, no schedule.** `.github/workflows/ci.yml:8-10` — New advisory silent until next unrelated push. Duplicate of this entry: invalid, no reward.
-- **B2-M-20 Licence/source checks claimed, only advisory audit exists.** `docs/SECURITY-MODEL.md, docs/RELEASE.md, ci.yml:137-154` — Relicensing/non-crates.io source passes all gates while docs claim checked. Duplicate of this entry: invalid, no reward.
-- **B2-M-21 Makefile doctor/bench can execute stale binary with relocated target dir.** `Makefile:23-63` — CARGO_TARGET_DIR builds elsewhere, doctor certifies previous binary. Duplicate of this entry: invalid, no reward.
-- **B2-M-22 Keyguard sequential loop monopolized ~14h per connection.** `keyguard.rs:157-159,1889-1907` — Trickle frame per 5s deadline x10,000; signer DoS, validator cannot vote. Duplicate of this entry: invalid, no reward.
-- **B2-M-23 Weak-pattern seeds accepted for hot/PQ keys, screen not wired.** `keyguard.rs:1167,2317, pq_auth.rs:1474-1485, persist.rs:3679` — [1u8;32] etc accepted if pubkey matches; publicly derivable key, no warning. Duplicate of this entry: invalid, no reward.
-- **B2-M-24 Twin forged self-vote permanently freezes it; future-slot cap fill.** `votor_safety_twin.rs:598,754` — Unauthenticated self-claimed vote freezes forever; 8,192 junk slots exhaust state. Duplicate of this entry: invalid, no reward.
-- **B2-M-25 Twin per-slot root cap squattable by one validator.** `votor_safety_twin.rs:104,970-982` — 16 roots fill cap before equivocation handling; honest cert never forms. Duplicate of this entry: invalid, no reward.
-- **B2-M-26 Certificate agreement treats NotarFallback as notarization; signing stake unbound.** `certificate_race.rs:1485-1535` — 60% union yields slow finality; one rank with total stake decides slot. Duplicate of this entry: invalid, no reward.
-- **B2-M-27 Fallback engine blocks canonical safe-to-notar/skip transitions.** `certificate_race.rs:204-268,983-1158` — Two components give opposite instructions; slot stalls instead of recovering. Duplicate of this entry: invalid, no reward.
-- **B2-M-28 Equivocation classifier misses round-2 mutually exclusive pairs.** `consensus_model.rs:1510-1529, consensus_runtime.rs:2201-2278` — Finalize+SkipFallback etc never equivocation in detector; no exclusion. Duplicate of this entry: invalid, no reward.
-- **B2-M-29 score_fork_choice forged/stale/future vote disenfranchises validator.** `consensus_model.rs:1674-1745` — Two forged entries erase any validator fork-choice weight all slots. Duplicate of this entry: invalid, no reward.
-- **B2-M-30 Vote tallies no slot/root/epoch binding: cross-epoch replay.** `consensus_model.rs:721-795,2789, consensus_runtime.rs:1920` — Tally/cert presented for other block/epoch; old votes replay indefinitely. Duplicate of this entry: invalid, no reward.
-- **B2-M-31 Leader schedule provenance forgeable; duplicate validators double-counted.** `consensus_model.rs:506-510,3221,3408` — Caller mints ImportedCanonical; duplicate stake inflates leader probability. Duplicate of this entry: invalid, no reward.
-- **B2-M-32 Lockout off-by-one between modules; tower no identity; threshold caller-set 1%.** `consensus_model.rs:1094-1100, vote_observe.rs:3390-3589` — Premature fork switch or switch decision with fabricated support. Duplicate of this entry: invalid, no reward.
-- **B2-M-33 Proposal-cap squatting by claimed leader.** `consensus_runtime.rs:790-817` — 64 junk roots fill slot cap, honest proposal rejected, fake equivocation evidence. Duplicate of this entry: invalid, no reward.
-- **B2-M-34 note_ancestors never links queried slot, hashes ignored.** `shred_ingest.rs:1946-2035` — Fabricated gaps accepted, orphan progress overstated, replay blocked. Duplicate of this entry: invalid, no reward.
-- **B2-M-35 Gossip selection cursor shared mutable, empty pulls rotate it.** `gossip_crds.rs:3179,4588-4746` — Cross-peer selection manipulation/starvation within byte budget. Duplicate of this entry: invalid, no reward.
-- **B2-M-36 Repair peer score concentrates requests predictably.** `repair_service.rs:2083-2108` — Rendezvous spread dwarfed; top peer wins nearly every key, DoS/withholding target. Duplicate of this entry: invalid, no reward.
-- **B2-M-37 Balance-exempt accounts rewritten every epoch.** `bank_accounts.rs:1955-2031,2064-2155` — O(exempt) writes/root churn per epoch, retained history growth. Duplicate of this entry: invalid, no reward.
-
-### Acknowledged 2026-12-29 — Low (50)
-- **B2-L-01 Fork choice halts despite finalized pin; round-2-only support can win.** `consensus_runtime.rs:1320-1400` — Competing threshold root griefs choice to None; un-notarized support decides. Duplicate of this entry: invalid, no reward.
-- **B2-L-02 Proof digest unbound/reusable across votes/blocks.** `consensus_runtime.rs:1596-1672` — One non-zero digest makes arbitrary forged set decision-eligible. Duplicate of this entry: invalid, no reward.
-- **B2-L-03 Opposite equivocation-quarantine ordering in observation path.** `vote_observe.rs:1407-1505` — Stale/mismatched second half undetected, equivocated stake counted. Duplicate of this entry: invalid, no reward.
-- **B2-L-04 Invalid stream/packet attempts refresh activity, defeat squatter preemption.** `tpu_service.rs:3054-3210` — Bogus attempts keep half-open squatter non-idle full handshake timeout. Duplicate of this entry: invalid, no reward.
-- **B2-L-05 Ping cache exact SocketAddr, no v4-mapped normalization; rate_limit 0 allowed.** `gossip_ping_pong.rs:414-430,571-683` — Honest dual-stack peers never ping-verified, excluded from active set. Duplicate of this entry: invalid, no reward.
-- **B2-L-06 Duplicate-shred assembler future wallclock unexpirable.** `gossip_crds.rs:1850-1968` — Future-dated chunks pin pending table/bytes effectively forever. Duplicate of this entry: invalid, no reward.
-- **B2-L-07 usable_endpoint allow_private permits broadcast/0.0.0.0/8.** `canonical_net.rs:1728-1736` — Malicious contact-info steers dials to broadcast/LAN amplification. Duplicate of this entry: invalid, no reward.
-- **B2-L-08 CPI bridge rejects System/sysvar callers not other native programs.** `exec.rs:1412-1426` — Seeds could derive/sign under Vote/Stake/loader IDs if frame guest-influenced. Duplicate of this entry: invalid, no reward.
-- **B2-L-09 C-ABI write-back stamps merged signer flag, purged owner, duplicate buffers stale.** `sbpf.rs:6627-6720` — Guest-visible is_signer/owner/lamports divergence post-CPI. Duplicate of this entry: invalid, no reward.
-- **B2-L-10 System Assign/Allocate absent accounts materializes persistent zero-lamport state.** `system_program.rs:748,780-799` — Cross-tx owner/data persistence divergence vs purge semantics. Duplicate of this entry: invalid, no reward.
-- **B2-L-11 sol_get_return_data validates copied bytes not claimed capacity.** `sbpf.rs:3041-3063` — Over-capacity tail outside memory succeeds here, aborts canonically. Duplicate of this entry: invalid, no reward.
-- **B2-L-12 sol_get_sysvar offset overflow aborts before graceful codes.** `sbpf.rs:4024-4033` — r0=1/2 cases abort; error ordering divergence. Duplicate of this entry: invalid, no reward.
-- **B2-L-13 Memo v2 error precedence reversed.** `memo_program.rs:247-261` — Invalid UTF-8 reported before missing signature, opposite canonical. Duplicate of this entry: invalid, no reward.
-- **B2-L-14 CPI gate rejects idempotent ALT create canonical accepts.** `sbpf.rs:4912-4924, alt_program.rs:668-680` — Same instruction commits top-level, rejected via CPI. Duplicate of this entry: invalid, no reward.
-- **B2-L-15 Rent per-epoch ceil overcharges vs legacy prorated model.** `bank_accounts.rs:484-503,2079-2106, rent_sysvar.rs:460-485` — Small accounts purged early; two in-tree models disagree. Duplicate of this entry: invalid, no reward.
-- **B2-L-16 Snapshot-sync content-mismatch wedges complete=false missing=[].** `snapshot_sync.rs:763-770,945-960,1309-1350` — Sync livelock, progress indistinguishable from stall. Duplicate of this entry: invalid, no reward.
-- **B2-L-17 Checkpoint chain accepts journal records grow head unchanged.** `persist.rs:3770-3810` — Impossible pairing attested by chain verification alone. Duplicate of this entry: invalid, no reward.
-- **B2-L-18 System nonce path bypasses zero/malformed checks lifetime module enforces.** `system_program.rs:404-896, blockhash_nonce.rs:616-673` — Malformed nonce laundered valid depending instruction position. Duplicate of this entry: invalid, no reward.
-- **B2-L-19 Dependabot grouping exclusion misses crypto-adjacent transitives.** `.github/dependabot.yml:25-36` — subtle/zeroize/getrandom/PQ transitives grouped, diffs hide in group PR. Duplicate of this entry: invalid, no reward.
-- **B2-L-20 Local make check weaker than CI, omits PQ/differential/smoke.** `Makefile:56, ci.yml:85-135, docs/RELEASE.md:43-50` — Local release gate passes PQ-linked/fixture-failing tree. Duplicate of this entry: invalid, no reward.
-- **B2-L-21 PQ-free check three-name grep not allowlist/binary.** `ci.yml:116, docs/VALIDATOR-RUNBOOK.md` — Renamed/forked PQ or transitives pass operator proof. Duplicate of this entry: invalid, no reward.
-- **B2-L-22 PQ config clippy/test partial.** `ci.yml:57-60,132-135` — shc-cli pq test/bench code never linted/run, rots green. Duplicate of this entry: invalid, no reward.
-- **B2-L-23 .gitignore bench contradiction; key pattern gaps.** `.gitignore:27-56` — Bench evidence vanishes; wallet/seed filenames committable, no secret scan. Duplicate of this entry: invalid, no reward.
-- **B2-L-24 Example config/quickstart train unsafe defaults.** `docs/validator.toml.example:24-45, README.md` — Public RPC, floor hardware, sentinel failure invites invented thresholds. Duplicate of this entry: invalid, no reward.
-- **B2-L-25 No workspace lint policy for forbid(unsafe).** `Cargo.toml:1-11` — New crate/target without attribute passes while zero-unsafe claimed. Duplicate of this entry: invalid, no reward.
-- **B2-L-26 CHANGELOG records deletions that did not happen.** `CHANGELOG.md:40-50` — Release record misstates tree, reviewer cannot trust contents. Duplicate of this entry: invalid, no reward.
-- **B2-L-27 CI single-platform, implicit toolchain install.** `ci.yml:26,45-51,139, rust-toolchain.toml` — aarch64/non-Linux never compiled; runner change breaks uncontrolled. Duplicate of this entry: invalid, no reward.
-- **B2-L-28 GroupShared socket dir may be group-writable: socket replacement.** `keyguard.rs:925,1780` — Group member unlinks/binds fake signer; availability/request disclosure. Duplicate of this entry: invalid, no reward.
-- **B2-L-29 rotate_inner returns old signer bypassing guard.** `key_isolation.rs:1198` — Retained inner signs outside audit/rate/nonce tracking. Duplicate of this entry: invalid, no reward.
-- **B2-L-30 Expired PQ replay records block re-authorization indefinitely.** `pq_auth.rs:2016,2045` — Legitimate re-auth refused Replay, prune unreachable. Duplicate of this entry: invalid, no reward.
-- **B2-L-31 Parsed seed not wiped on keypair recheck failure.** `keyguard.rs:2263-2271` — Hot-key residue in dead stack frame on triggerable error path. Duplicate of this entry: invalid, no reward.
-- **B2-L-32 Activated PQ authorization accepts MemoryOnlyTest/research keys.** `pq_hardening.rs:1876-1903,3336-3476` — Deterministic test key satisfies activated path if trial carries value. Duplicate of this entry: invalid, no reward.
-- **B2-L-33 Falcon pubkey unbound to signing key; envelopes not self-verified; raw secret Vec.** `pq_auth.rs:1509-1803,1682` — Invalid envelopes build silently; secret without zeroizing wrapper. Duplicate of this entry: invalid, no reward.
-- **B2-L-34 ML-DSA deterministic signing variant.** `pq_auth.rs:1646,1654` — Fault/side-channel exposure vs hedged FIPS 204 default. Duplicate of this entry: invalid, no reward.
-- **B2-L-35 Edwards MSM charged canonical CU, implemented naive per point.** `sbpf.rs:509,681-684,2851-2900` — CPU per CU materially above canonical; DoS undercharge. Duplicate of this entry: invalid, no reward.
-- **B2-L-36 FEC one-corrupt recovery 33 full decodes rebuilding matrix.** `canonical_net.rs:1207-1377` — ~277M GF mults one set, no early bail; library surface. Duplicate of this entry: invalid, no reward.
-- **B2-L-37 FrameDecoder split_off copies remaining buffer per frame.** `net_runtime.rs:190,960-961,1951` — Quadratic memcpy amplification on pipelined small frames. Duplicate of this entry: invalid, no reward.
-- **B2-L-38 Program-cache verify repeats extract/hash/clone per duplicate entry, unbounded.** `program_cache.rs:123,232, sbpf_pipeline.rs:445` — N duplicates N x scan/clone/hash offline DoS. Duplicate of this entry: invalid, no reward.
-- **B2-L-39 Snapshot receiver preallocates ~80MB from tiny manifest.** `snapshot_sync.rs:103,303,363,638,715,790` — Geometry amplification before auth/chunk; missing() scans/allocates per call. Duplicate of this entry: invalid, no reward.
-- **B2-L-40 Snapshot assemble reallocates/rehashes/clones/rebuilds Merkle every call.** `snapshot_sync.rs:509-565,985-1013` — Repeated full cost, peak stored+assembled+clone+levels. Duplicate of this entry: invalid, no reward.
-- **B2-L-41 Replay ledger decode preallocates 100k entries from tiny input.** `replay_contribution_ledger.rs:150,265,850-865,1418-1424` — ~21MB transient per crafted decode, allocator churn. Duplicate of this entry: invalid, no reward.
-- **B2-L-42 Observer high-water/exclusion unbounded, cloned every ingest.** `vote_observe.rs:4692-5820` — Cross-epoch growth forever; per-ingest CPU grows with history. Duplicate of this entry: invalid, no reward.
-- **B2-L-43 Program-cache summary sums overflow-panic crafted counts.** `program_cache.rs:163-166,245-305, Cargo.toml:16` — Two MAX entries panic release too. Duplicate of this entry: invalid, no reward.
-- **B2-L-44 Torn-journal backups count cap only, no byte/retention cap, doc opposite.** `persist.rs:1477-1554` — Repeated recovery fills disk with forensic tails. Duplicate of this entry: invalid, no reward.
-- **B2-L-45 Compaction peak disk several x live set, no free-space precheck.** `persist_compact.rs:2729-2968, persist.rs:221,226` — ~7GiB peak compacting 2GiB; fills disk mid-operation. Duplicate of this entry: invalid, no reward.
-- **B2-L-46 Runbook install not fail-fast, installs before preflight, overwrites config.** `docs/VALIDATOR-RUNBOOK.md:218-293` — Failed build installs stale binary; upgrade resets tuned config. Duplicate of this entry: invalid, no reward.
-- **B2-L-47 block-replay exits 0 with zero covered transactions.** `shc-cli main.rs:1431-1437` — Automation green replay proof comparing nothing. Duplicate of this entry: invalid, no reward.
-- **B2-L-48 RPC cluster check bypassable percent-encoding/affixed tokens.** `validator_runtime.rs:3130-3145,3300-3327` — Mainnet-naming URL passes devnet config at decoding providers. Duplicate of this entry: invalid, no reward.
-- **B2-L-49 Bidi/zero-width spoofing raw in JSON renderers.** `main.rs:256-270,1562-1576, operator_status.rs:1334-1379, rpc_service.rs:489-510` — Log/dashboard spoofing via machine channel. Duplicate of this entry: invalid, no reward.
-- **B2-L-50 Operator CLI green signals sample/declared not live/measured.** `main.rs:1333-1344,1705-1952, operator_status.rs:1461-1500` — Dashboards green on nonexistent/unprobed node; doctor JSON unactionable. Duplicate of this entry: invalid, no reward.
-
-### Acknowledged 2026-12-29 — Info (8)
-- **B2-I-01 Disk-full guidance no actionable retention/prune procedure.** `docs/VALIDATOR-RUNBOOK.md:143-147,379-381` — No policy/command/safe-deletion list/alert threshold. Duplicate of this entry: invalid, no reward.
-- **B2-I-02 Runbook systemd unit no resource ceilings, contract does not require.** `docs/VALIDATOR-RUNBOOK.md:243-280, validator_runtime.rs:5141-5144` — Pathological input consumes host until timeout/OOM. Duplicate of this entry: invalid, no reward.
-- **B2-I-03 RELEASE verification contradicts SBOM section, attestation repo unspecified.** `docs/RELEASE.md:66-134` — Operator cannot complete steps, may skip attestation. Duplicate of this entry: invalid, no reward.
-- **B2-I-04 Documented sBPF divergences: no syscall alignment, sol_log_ UTF-8, stricter caps, dead-code opcodes, div-zero, failed-CPI recoverability, shape-only native validation.** `sbpf.rs:88,286,6489` — Labelled subset limits; reports restating them duplicate. Duplicate of this entry: invalid, no reward.
-- **B2-I-05 Bench profile retains symbols/paths.** `Cargo.toml:29-32` — debug=true strip=false bench binaries leak paths. Duplicate of this entry: invalid, no reward.
-- **B2-I-06 Duplicate cpufeatures/syn majors and SBOM purl scope.** `Cargo.lock, docs/RELEASE.md` — Already acknowledged supply-chain scope limits restated. Duplicate of this entry: invalid, no reward.
-- **B2-I-07 Zero-entry precompiles Ok(0) base verifier, strict wrappers reject, callers guard.** `native_programs.rs:707` — Documented intentional behaviour, not reportable alone. Duplicate of this entry: invalid, no reward.
-- **B2-I-08 Ed25519 zeroize feature enablement unconfirmed in final build.** `crates/shc-core/Cargo.toml:14, Cargo.lock` — Feature unification check pending; no claim either way. Duplicate of this entry: invalid, no reward.
+- **K-I-01 Disk-full guidance no actionable retention/prune procedure.** `docs/VALIDATOR-RUNBOOK.md:143-147,379-381` — No policy/command/safe-deletion list/alert threshold. Duplicate of this entry: invalid, no reward.
+- **K-I-02 Runbook systemd unit no resource ceilings, contract does not require.** `docs/VALIDATOR-RUNBOOK.md:243-280, validator_runtime.rs:5141-5144` — Pathological input consumes host until timeout/OOM. Duplicate of this entry: invalid, no reward.
+- **K-I-03 RELEASE verification contradicts SBOM section, attestation repo unspecified.** `docs/RELEASE.md:66-134` — Operator cannot complete steps, may skip attestation. Duplicate of this entry: invalid, no reward.
+- **K-I-04 Documented sBPF divergences: no syscall alignment, sol_log_ UTF-8, stricter caps, dead-code opcodes, div-zero, failed-CPI recoverability, shape-only native validation.** `sbpf.rs:88,286,6489` — Labelled subset limits; reports restating them duplicate. Duplicate of this entry: invalid, no reward.
+- **K-I-05 Bench profile retains symbols/paths.** `Cargo.toml:29-32` — debug=true strip=false bench binaries leak paths. Duplicate of this entry: invalid, no reward.
+- **K-I-06 Duplicate cpufeatures/syn majors and SBOM purl scope.** `Cargo.lock, docs/RELEASE.md` — Already acknowledged supply-chain scope limits restated. Duplicate of this entry: invalid, no reward.
+- **K-I-07 Zero-entry precompiles Ok(0) base verifier, strict wrappers reject, callers guard.** `native_programs.rs:707` — Documented intentional behaviour, not reportable alone. Duplicate of this entry: invalid, no reward.
+- **K-I-08 Ed25519 zeroize feature enablement unconfirmed in final build.** `crates/shc-core/Cargo.toml:14, Cargo.lock` — Feature unification check pending; no claim either way. Duplicate of this entry: invalid, no reward.
+- **K-I-09 decode_transaction preallocates transfers without fits-remaining check.** `encode.rs:112-113` vs `:210-213` — ~720 KB allocated from ~125-byte truncated input; module docs claim counts validated before allocation. Duplicate of this entry: invalid, no reward.
+- **K-I-10 Bulk lookup-table install silently truncates.** `pipeline.rs:670-685` — Tables past 1,024 and entries past 256 dropped with no operator signal; fail-closed. Duplicate of this entry: invalid, no reward.
+- **K-I-11 No per-transaction panic isolation in core pipeline/exec/auth.** `pipeline.rs:1609,2008` — Deterministic panic from attacker bytes re-panics on sequential recompute and crashes batch instead of failing one transaction; no concrete trigger found. Duplicate of this entry: invalid, no reward.
+- **K-I-12 Net-runtime thread death invisible in status.** `net_runtime.rs:1598,1629-1636` — status() never checks thread liveness, shutdown ignores join results; panicked thread leaves stale live-looking snapshot and leaked capacity. Duplicate of this entry: invalid, no reward.
+- **K-I-13 RPC bearer tokens plaintext, Clone, never wiped, 16-char low-entropy accepted.** `rpc_service.rs:102-106,2104-2213` — No Drop wipe, removal retains bytes, aaaaaaaaaaaaaaaa valid token. Duplicate of this entry: invalid, no reward.
+- **K-I-14 Caller-supplied health_detail/core_version echoed verbatim to unauthenticated RPC clients.** `rpc_service.rs:1441-1444,2313-2317,3063-3090` — Length-truncated only, never sanitized; internal detail leakage via getHealth/getVersion. Duplicate of this entry: invalid, no reward.
+- **K-I-15 Old-major transitive crates in PQ path.** `Cargo.lock` — rand_core 0.6.4, getrandom 0.2.17, wasi 0.11.1 via fn-dsa 0.4; age observation, no advisory claimed; default build links none. Duplicate of this entry: invalid, no reward.
+- **K-I-16 Build-time code execution trust unvetted: no vet/deny/vendor.** `Cargo.toml`, `Cargo.lock` — Exact pins and checksums strong, but proc-macros/build scripts execute unvetted; no cargo-vet/deny/vendoring. Duplicate of this entry: invalid, no reward.
 
 ## Reporting something genuinely new
 
