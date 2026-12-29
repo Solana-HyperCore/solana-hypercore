@@ -16,6 +16,7 @@
 
 [Website](https://solanahypercore.com) ·
 [Documentation](https://docs.solanahypercore.com) ·
+[X · @hypercorefdn](https://x.com/hypercorefdn) ·
 [Quickstart](#quickstart) ·
 [Architecture](#architecture) ·
 [Performance](#performance-engineering) ·
@@ -201,7 +202,7 @@ adversarially tests every untrusted-input surface. The full model is in
 
 We pay serious rewards for serious, reproducible findings. Reports are
 filed through **GitHub Security (Private Vulnerability Reporting)**, each
-report requires an exact **1 SOL** (≈ $294 at the SOL all-time high) refundable triage deposit with the
+report requires an exact **1 SOL** refundable triage deposit with the
 deposit transaction hash in the report and a full running proof of
 concept. Reward and refund are paid only to the deposit-sending address.
 
@@ -259,6 +260,7 @@ it — the same register bug-bounty hunters read first.
 |---|---|
 | [solanahypercore.com](https://solanahypercore.com) | Official website |
 | [docs.solanahypercore.com](https://docs.solanahypercore.com) | Detailed documentation |
+| [x.com/hypercorefdn](https://x.com/hypercorefdn) | Official X account |
 | [`docs/README.md`](docs/README.md) | Documentation index |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture and design |
 | [`docs/STATUS.md`](docs/STATUS.md) | Status ledger and activation gates |
@@ -322,6 +324,7 @@ Copyright 2026 Hypercore Foundation.
 [docs.solanahypercore.com](https://docs.solanahypercore.com) ·
 [Bug Bounty](SECURITY.md) ·
 [Known Issues](KNOWN_ISSUES.md) ·
+[X · @hypercorefdn](https://x.com/hypercorefdn) ·
 [contact@solanahypercore.com](mailto:contact@solanahypercore.com)
 
 </div>
