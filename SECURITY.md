@@ -247,7 +247,7 @@ normal contributions, not as bounty reports.
 
 **One bug, one report, one deposit.** Every bounty report requires a
 **refundable triage deposit of exactly 1 SOL on Solana mainnet-beta**
-(SOL amount authoritative; ≈ $294 at the SOL all-time high). Each report
+(SOL amount authoritative). Each report
 covers a single bug and carries its own exactly-1-SOL mainnet deposit.
 This is an anti-spam bond, not a fee for valid research:
 
@@ -323,7 +323,7 @@ finding publicly before the disclosure process below completes.
    hash and a one-line impact summary through the private reporting
    channel below. You receive a report ID. This proves you had the
    finding before anyone could copy it.
-2. **Send the deposit.** Send exactly 1 SOL (≈ $294 at the SOL all-time high) (mainnet-beta) to
+2. **Send the deposit.** Send exactly 1 SOL (mainnet-beta) to
    `Apjhv7BLNppYc78tUiXhJqRbJwUMG2WxkMve2KjwEMww` with the report ID as the memo, from the address that
    must receive any reward/refund. No deposit, no triage.
 3. **Reveal the report.** Send the full report, the salt, and the
