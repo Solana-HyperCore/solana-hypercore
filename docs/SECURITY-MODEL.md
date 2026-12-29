@@ -12,7 +12,7 @@ it deliberately does not claim.**
 > [!IMPORTANT]
 > This is the concise model. The detailed record of checks,
 > adversarial coverage, and non-claims is [Security](SECURITY-MODEL.md);
-> vulnerability reporting and the (not yet live) bug bounty are in the
+> vulnerability reporting and the live bug bounty are in the
 > [root security policy](../SECURITY.md). Current status is on the
 > [status page](STATUS.md): not production-ready, not on mainnet, no
 > real funds, no independent external audit yet.
@@ -143,10 +143,8 @@ for integrity.
 ## Reporting
 
 Security reports follow the [root security policy](../SECURITY.md).
-The bug bounty program described there is **not live** until its
-activation checklist is complete and the owner announces launch; do
-not send any SOL deposit to anyone claiming to represent it before
-then.
+The bug bounty program described there is **LIVE**. Send the exact
+1 SOL triage deposit only to the address published in SECURITY.md.
 
 ## Consolidated security notes
 
