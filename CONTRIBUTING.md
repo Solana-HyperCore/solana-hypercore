@@ -9,8 +9,7 @@ the same standard the project holds itself to.
 > Read [docs/STATUS.md](docs/STATUS.md) first. Hypercore is not
 > production-ready, not on mainnet, and does not handle real funds.
 > Devnet join, voting, and block production are not proven, and the
-> bug bounty program in [SECURITY.md](SECURITY.md) is **not live** —
-> do not send any deposit. Contribution access follows the
+> bug bounty program in [SECURITY.md](SECURITY.md) is **LIVE**. Contribution access follows the
 > public-release gate; until then this document is the standard a
 > change must meet, whoever makes it.
 
@@ -94,9 +93,8 @@ the same standard the project holds itself to.
 ## Security reports
 
 Do not open a public issue for a vulnerability. Follow
-[SECURITY.md](SECURITY.md). Note again that the bounty program there
-is not live until its activation checklist is complete and launch is
-announced by the owner.
+[SECURITY.md](SECURITY.md). The bounty program there is **LIVE** — up to $1.4 million
+(25,000 SOL) for critical findings.
 
 ## Licence
 
