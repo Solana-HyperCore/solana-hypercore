@@ -63,7 +63,7 @@ current-price USD figure is published.
 
 **Reward vesting:** 25% of any reward is unlocked and paid immediately. The remaining 75% is locked for 12 months from the reward date and released after that lock period. The triage deposit is not subject to vesting: valid findings and valid duplicates receive the full 1 SOL deposit refund immediately after the final decision.
 
-**Response and payout timelines:** Due to the massive volume of AI-slop reports, please allow up to **14 days for a first response** and up to **45 days for triage**. Critical and High severity reports are escalated and reviewed first. Reward distribution may take up to **90 days**, and in exceptional cases up to **6 months**, after the final decision.
+**Response and payout timelines:** Due to the massive volume of AI-slop reports, please allow up to **14 days for a first response** and up to **45 days for triage**. Critical and High severity reports are escalated and reviewed first. Reward distribution may take up to **90 days (3 months)** after the final decision.
 
 Where a finding lands inside its band depends on demonstrated impact:
 whether it is remotely triggerable, whether it needs stake, keys, leader
